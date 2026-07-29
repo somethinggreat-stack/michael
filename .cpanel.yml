@@ -1,0 +1,41 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home2/geniuscr/public_html
+    - export PHP=/opt/cpanel/ea-php81/root/usr/bin/php
+
+    # --- Application code ---
+    - /bin/cp -R app $DEPLOYPATH/
+    - /bin/cp -R bootstrap $DEPLOYPATH/
+    - /bin/cp -R config $DEPLOYPATH/
+    - /bin/cp -R database $DEPLOYPATH/
+    - /bin/cp -R resources $DEPLOYPATH/
+    - /bin/cp -R routes $DEPLOYPATH/
+    - /bin/cp -R storage $DEPLOYPATH/
+    - /bin/cp -R tests $DEPLOYPATH/
+
+    # --- Web root files ---
+    - /bin/cp -R images $DEPLOYPATH/
+    - /bin/cp index.php $DEPLOYPATH/
+    - /bin/cp .htaccess $DEPLOYPATH/
+    - /bin/cp robots.txt $DEPLOYPATH/
+    - /bin/cp favicon.ico $DEPLOYPATH/
+    - /bin/cp artisan $DEPLOYPATH/
+    - /bin/cp composer.json $DEPLOYPATH/
+    - /bin/cp composer.lock $DEPLOYPATH/
+    - /bin/cp .env.example $DEPLOYPATH/
+
+    # NOTE: .env and vendor/ are intentionally NOT deployed. Both are
+    # gitignored, so they live only on the server and survive every deploy.
+    # After changing composer.json, run this once over SSH:
+    #   cd /home2/geniuscr/public_html && composer install --no-dev -o
+
+    # --- Permissions ---
+    # Laravel must be able to write compiled views, sessions and logs.
+    - /bin/chmod -R 755 $DEPLOYPATH/storage
+    - /bin/chmod -R 755 $DEPLOYPATH/bootstrap/cache
+
+    # --- Clear stale caches so new views/routes take effect ---
+    - cd $DEPLOYPATH && $PHP artisan config:clear
+    - cd $DEPLOYPATH && $PHP artisan route:clear
+    - cd $DEPLOYPATH && $PHP artisan view:clear
