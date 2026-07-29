@@ -1,41 +1,78 @@
 ---
+# ============================================================================
+#  cPanel Git Version Control — deployment tasks (geniuscreditboutique.com)
+#
+#  Runs on "Deploy HEAD Commit". Copies the app from the cloned repo
+#  (~/repositories/geniuscreditboutique) into the live web root.
+#
+#  NEVER touched by any task — both live only on the server:
+#    .env      secrets + APP_KEY
+#    vendor/   composer dependencies (refreshed in place, not copied)
+#    storage/  logs, sessions, compiled views
+#
+#  NOTE: this app is served with the framework INSIDE the web root, so
+#  .htaccess is load-bearing security (it 403s app/, config/, .env, ...).
+#  It is copied on every deploy so it can never drift out of sync.
+# ============================================================================
 deployment:
   tasks:
-    - export DEPLOYPATH=/home2/geniuscr/public_html
+    # ---- Environment -------------------------------------------------------
+    # $HOME keeps this working on both /home/ and /home2/ style servers.
+    - export DEPLOYPATH=$HOME/public_html
+
+    # Prefer the ea-php81 binary this account is pinned to in .htaccess,
+    # then fall back so a host change can't silently break every deploy.
     - export PHP=/opt/cpanel/ea-php81/root/usr/bin/php
+    - test -x $PHP || export PHP=/usr/local/bin/php
+    - test -x $PHP || export PHP=php
+    - export COMPOSER=/opt/cpanel/composer/bin/composer
+    - test -x $COMPOSER || export COMPOSER=/usr/local/bin/composer
 
-    # --- Application code ---
-    - /bin/cp -R app $DEPLOYPATH/
-    - /bin/cp -R bootstrap $DEPLOYPATH/
-    - /bin/cp -R config $DEPLOYPATH/
-    - /bin/cp -R database $DEPLOYPATH/
-    - /bin/cp -R resources $DEPLOYPATH/
-    - /bin/cp -R routes $DEPLOYPATH/
-    - /bin/cp -R storage $DEPLOYPATH/
-    - /bin/cp -R tests $DEPLOYPATH/
+    - /bin/mkdir -p $DEPLOYPATH
 
-    # --- Web root files ---
-    - /bin/cp -R images $DEPLOYPATH/
-    - /bin/cp index.php $DEPLOYPATH/
-    - /bin/cp .htaccess $DEPLOYPATH/
-    - /bin/cp robots.txt $DEPLOYPATH/
-    - /bin/cp favicon.ico $DEPLOYPATH/
-    - /bin/cp artisan $DEPLOYPATH/
-    - /bin/cp composer.json $DEPLOYPATH/
-    - /bin/cp composer.lock $DEPLOYPATH/
-    - /bin/cp .env.example $DEPLOYPATH/
+    # ---- Application code --------------------------------------------------
+    # Listed explicitly rather than `cp -R *` so that .env, vendor/ and
+    # storage/ on the server are never overwritten. tests/ is not deployed.
+    - /bin/cp -R app bootstrap config database resources routes $DEPLOYPATH
 
-    # NOTE: .env and vendor/ are intentionally NOT deployed. Both are
-    # gitignored, so they live only on the server and survive every deploy.
-    # After changing composer.json, run this once over SSH:
-    #   cd /home2/geniuscr/public_html && composer install --no-dev -o
+    # ---- Web root files ----------------------------------------------------
+    - /bin/cp -R images $DEPLOYPATH
+    - /bin/cp index.php robots.txt favicon.ico $DEPLOYPATH
+    - /bin/cp artisan composer.json composer.lock $DEPLOYPATH
 
-    # --- Permissions ---
-    # Laravel must be able to write compiled views, sessions and logs.
-    - /bin/chmod -R 755 $DEPLOYPATH/storage
-    - /bin/chmod -R 755 $DEPLOYPATH/bootstrap/cache
+    # Dotfiles need their own line — `cp -R *` above would skip them.
+    - /bin/cp .htaccess $DEPLOYPATH/.htaccess
+    - /bin/cp .env.example $DEPLOYPATH/.env.example
 
-    # --- Clear stale caches so new views/routes take effect ---
-    - cd $DEPLOYPATH && $PHP artisan config:clear
-    - cd $DEPLOYPATH && $PHP artisan route:clear
-    - cd $DEPLOYPATH && $PHP artisan view:clear
+    # ---- Writable dirs -----------------------------------------------------
+    # mkdir -p, not cp: creates the skeleton on a fresh docroot without
+    # clobbering existing logs or sessions.
+    - /bin/mkdir -p $DEPLOYPATH/storage/framework/cache/data
+    - /bin/mkdir -p $DEPLOYPATH/storage/framework/sessions
+    - /bin/mkdir -p $DEPLOYPATH/storage/framework/views
+    - /bin/mkdir -p $DEPLOYPATH/storage/logs
+    - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
+    - /bin/chmod -R 755 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache
+
+    # ---- Dependencies ------------------------------------------------------
+    # vendor/ is gitignored, so it persists between deploys; this only has
+    # work to do when composer.lock changed.
+    - cd $DEPLOYPATH && $COMPOSER install --no-dev --optimize-autoloader --no-interaction 2>&1 || true
+
+    # ---- Clear stale caches so new views/config take effect ----------------
+    - cd $DEPLOYPATH && $PHP artisan config:clear 2>&1 || true
+    - cd $DEPLOYPATH && $PHP artisan view:clear 2>&1 || true
+    - cd $DEPLOYPATH && $PHP artisan cache:clear 2>&1 || true
+
+    # ---- Rebuild for production speed --------------------------------------
+    # Every page is a large inline-CSS Blade file, so precompiling views is
+    # the single biggest win here.
+    - cd $DEPLOYPATH && $PHP artisan config:cache 2>&1 || true
+    - cd $DEPLOYPATH && $PHP artisan view:cache 2>&1 || true
+
+    # DELIBERATELY OMITTED — these would fail or do nothing on this project:
+    #   route:cache   routes/web.php uses closures; Laravel cannot serialize
+    #                 them ("Unable to prepare route [/] for serialization").
+    #                 Convert the routes to a controller before enabling it.
+    #   migrate       no database is configured; every page is a static view.
+    #   storage:link  no public/ directory and no public-disk uploads.
