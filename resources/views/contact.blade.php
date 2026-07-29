@@ -909,8 +909,8 @@
                 <span class="contact-icon">💬</span>
                 <h3>WhatsApp</h3>
                 <p>Chat with us instantly! Get immediate responses to your questions via WhatsApp.</p>
-                <span class="contact-value">+1 347-884-6975</span>
-                <a id="waQuickBtn" href="https://wa.me/13478846975" class="contact-button whatsapp" target="_blank" rel="noopener">Message on WhatsApp</a>
+                <span class="contact-value">+1 718-926-7806</span>
+                <a id="waQuickBtn" href="https://wa.me/17189267806" class="contact-button whatsapp" target="_blank" rel="noopener">Message on WhatsApp</a>
             </div>
 
             <!-- Phone -->
@@ -918,8 +918,8 @@
                 <span class="contact-icon">📞</span>
                 <h3>Phone</h3>
                 <p>Speak directly with our credit repair experts. Available Monday-Friday, 9AM-6PM EST.</p>
-                <span class="contact-value">+1 347-884-6975</span>
-                <a href="tel:+13478846975" class="contact-button">Call Now</a>
+                <span class="contact-value">+1 718-926-7806</span>
+                <a href="tel:+17189267806" class="contact-button">Call Now</a>
             </div>
 
             <!-- Email -->
@@ -990,7 +990,7 @@
                 <p style="color:#ccc; line-height:1.8; font-size:15px;">
                     W. Merrick Road<br>
                     Valley Stream, New York, 11580<br>
-                    <strong>Phone:</strong> (347) 884-6975<br>
+                    <strong>Phone:</strong> (718) 926-7806<br>
                     <strong>Email:</strong> geniuscreditboutique@gmail.com
                 </p>
             </div>
@@ -1002,7 +1002,7 @@
     </footer>
 
     <!-- Floating WhatsApp Button (prefilled) -->
-    <a id="waFloat" href="https://wa.me/13478846975" class="whatsapp-float" target="_blank" rel="noopener" title="Chat on WhatsApp">
+    <a id="waFloat" href="https://wa.me/17189267806" class="whatsapp-float" target="_blank" rel="noopener" title="Chat on WhatsApp">
         💬
     </a>
 
@@ -1012,7 +1012,7 @@
         /* =========================
            CONFIG (single source of truth)
         ========================= */
-        const WHATSAPP_NUMBER = '13478846975'; // +1 347-884-6975
+        const WHATSAPP_NUMBER = '17189267806'; // +1 718-926-7806
         const BUSINESS_NAME = 'Genius Credit Boutique';
 
         /* =========================

@@ -1307,8 +1307,8 @@
                 Apply for Funding Now
                 <span class="hero-arrow">→</span>
             </a>
-            <a href="tel:347-884-6975" class="btn-mega btn-mega-secondary">
-                📞 Call (347) 884-6975
+            <a href="tel:718-926-7806" class="btn-mega btn-mega-secondary">
+                📞 Call (718) 926-7806
             </a>
         </div>
     </div>
@@ -1340,7 +1340,7 @@
             <p>
                 W. Merrick Road<br>
                 Valley Stream, New York, 11580<br>
-                <strong>Phone:</strong> (347) 884-6975<br>
+                <strong>Phone:</strong> (718) 926-7806<br>
                 <strong>Email:</strong> info@geniuscreditboutique.com
             </p>
         </div>

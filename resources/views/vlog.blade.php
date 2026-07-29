@@ -651,7 +651,7 @@
         <p style="color:#ccc; line-height:1.8; font-size:15px;">
           W. Merrick Road<br>
           Valley Stream, New York, 11580<br>
-          <strong>Phone:</strong> (347) 884-6975<br>
+          <strong>Phone:</strong> (718) 926-7806<br>
           <strong>Email:</strong> info@geniuscreditboutique.com
         </p>
       </div>

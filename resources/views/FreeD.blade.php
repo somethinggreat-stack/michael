@@ -879,7 +879,7 @@
         <p style="color:#ccc; line-height:1.8; font-size:15px;">
           W. Merrick Road<br>
           Valley Stream, New York, 11580<br>
-          <strong>Phone:</strong> (347) 884-6975<br>
+          <strong>Phone:</strong> (718) 926-7806<br>
           <strong>Email:</strong> info@geniuscreditboutique.com
         </p>
       </div>
@@ -911,7 +911,7 @@
       });
     })();
 
-    // WhatsApp submit (SENDS TO: 13478846975)
+    // WhatsApp submit (SENDS TO: 17189267806)
     document.addEventListener('DOMContentLoaded', function () {
       const form = document.querySelector('.optin-form');
       if (!form) return;
@@ -959,7 +959,7 @@
 
 ✅ User agreed to receive communications`;
 
-        const waNumber = '13478846975';
+        const waNumber = '17189267806';
         const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
         window.open(waUrl, '_blank', 'noopener,noreferrer');
 

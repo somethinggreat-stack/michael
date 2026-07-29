@@ -2656,7 +2656,7 @@
         <p>Don't let bad credit hold you back another day. Join the thousands who've transformed their lives with Genius Credit Boutique.</p>
         <div class="button-group">
             <a href="{{ route('contact') }}" class="cta-button">Fix My Score Now</a>
-            <a href="tel:347-884-6975" class="cta-button-secondary">Call (347) 884-6975</a>
+            <a href="tel:718-926-7806" class="cta-button-secondary">Call (718) 926-7806</a>
         </div>
     </div>
 </div>
@@ -2690,7 +2690,7 @@
             <p>
                 W. Merrick Road<br>
                 Valley Stream, New York, 11580<br>
-                <strong>Phone:</strong> (347) 884-6975<br>
+                <strong>Phone:</strong> (718) 926-7806<br>
                 <strong>Email:</strong> info@geniuscreditboutique.com
             </p>
         </div>

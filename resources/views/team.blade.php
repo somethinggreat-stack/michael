@@ -961,7 +961,7 @@
       <p>Experience the Genius Credit Boutique difference. Let our expert team guide you to financial freedom.</p>
       <div class="button-group">
         <a href="{{ route('vlog') }}" class="cta-button">Watch Our Videos</a>
-        <a href="tel:347-884-6975" class="cta-button-secondary">Call (347) 884-6975</a>
+        <a href="tel:718-926-7806" class="cta-button-secondary">Call (718) 926-7806</a>
       </div>
     </div>
   </div>
@@ -992,7 +992,7 @@
         <p>
           W. Merrick Road<br>
           Valley Stream, New York, 11580<br>
-          <strong>Phone:</strong> (347) 884-6975<br>
+          <strong>Phone:</strong> (718) 926-7806<br>
           <strong>Email:</strong> info@geniuscreditboutique.com
         </p>
       </div>

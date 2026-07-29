@@ -1160,7 +1160,7 @@
                     <div class="faq-answer-content">
                         <p>Getting started is easy:</p>
                         <ul>
-                            <li><strong>Step 1:</strong> Call us at (347) 884-6975 or sign up online</li>
+                            <li><strong>Step 1:</strong> Call us at (718) 926-7806 or sign up online</li>
                             <li><strong>Step 2:</strong> Choose your service package</li>
                             <li><strong>Step 3:</strong> Create your secure portal account</li>
                             <li><strong>Step 4:</strong> We pull your credit reports (free)</li>
@@ -1199,7 +1199,7 @@
                 <h2>Still Have Questions?</h2>
                 <p>Our team is here to help. Contact us today and let's discuss how we can help you achieve your credit goals.</p>
                 <div class="button-group">
-                    <a href="tel:347-884-6975" class="cta-button">Call (347) 884-6975</a>
+                    <a href="tel:718-926-7806" class="cta-button">Call (718) 926-7806</a>
                     <a href="{{ route('vlog') }}" class="cta-button-secondary">Watch Our Videos</a>
                 </div>
             </div>
@@ -1237,7 +1237,7 @@
       <p style="color:#ccc; line-height:1.8; font-size:15px;">
         W. Merrick Road<br>
         Valley Stream, New York, 11580<br>
-        <strong>Phone:</strong> (347) 884-6975<br>
+        <strong>Phone:</strong> (718) 926-7806<br>
         <strong>Email:</strong> info@geniuscreditboutique.com
       </p>
       
