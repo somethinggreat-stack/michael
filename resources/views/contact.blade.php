@@ -602,6 +602,24 @@
         .form-header h2 span { color: var(--accent-yellow); text-shadow: 0 0 20px rgba(255, 235, 59, 0.4); }
         .form-header p { font-size: 18px; color: var(--text-gray); }
 
+        /* DisputeSuite CRM embed — the form renders on a white background,
+           so frame it to sit deliberately against the dark page. */
+        .crm-form-embed {
+            position: relative;
+            z-index: 1;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 235, 59, 0.25);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+        .crm-form-embed iframe {
+            display: block;
+            width: 100%;
+            border: 0;
+            min-height: 850px;
+        }
+
         .contact-form { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
         .form-group { margin-bottom: 20px; }
@@ -817,25 +835,6 @@
             .promo-button { margin-left: 0; font-size: 12px; padding: 6px 16px; }
         }
 
-        /* Tiny helper toast */
-        .toast {
-            position: fixed;
-            left: 50%;
-            bottom: 24px;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.75);
-            border: 1px solid rgba(255,235,59,0.25);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 13px;
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
     </style>
 </head>
 
@@ -938,57 +937,16 @@
             </div>
         </div>
 
-        <!-- Contact Form -->
-        <div class="contact-form-section">
+        <!-- Free Consultation Form (DisputeSuite CRM embed) -->
+        <div class="contact-form-section" id="consultation">
             <div class="form-header">
-                <h2>Send Us a <span>Message</span></h2>
-                <p>Fill out the form below and we’ll open WhatsApp with your message prefilled so you can send it instantly.</p>
+                <h2>Free Credit <span>Consultation</span></h2>
+                <p>Complete the form below to speak with one of our credit repair professionals.</p>
             </div>
 
-            <form class="contact-form" id="contactForm" action="#" method="POST" novalidate>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="firstName">First Name *</label>
-                        <input type="text" id="firstName" name="firstName" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="lastName">Last Name *</label>
-                        <input type="text" id="lastName" name="lastName" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="email">Email Address *</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="phone">Phone Number *</label>
-                        <input type="tel" id="phone" name="phone" required>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="service">Service Interest</label>
-                    <select id="service" name="service">
-                        <option value="">Select a service...</option>
-                        <option value="One Round Tester">One Round Tester</option>
-                        <option value="Start Up Package">Start Up Package</option>
-                        <option value="Premium Package">Premium Package</option>
-                        <option value="Free Consultation">Free Consultation</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="message">Your Message *</label>
-                    <textarea id="message" name="message" required placeholder="Tell us about your credit situation and how we can help..."></textarea>
-                </div>
-
-                <div class="form-submit">
-                    <button type="submit" class="submit-button" id="submitBtn">Send Message</button>
-                </div>
-            </form>
+            <div class="crm-form-embed">
+                <iframe src="https://www.disputeprocess.com/jsp/custom_form.jsp?tab_id=aTVCcWp1Q1VmMnl2L1RZMUlUbzluZz09&cust_type=1&company_id=eHUvM1dNYXQ2SWxqTlJXQm8xWXhmUT09&isLinkFromIframe=1&redirect_url=" height="850" width="100%" style="background:white" frameborder="0" title="Free Credit Consultation Form" loading="lazy"></iframe>
+            </div>
         </div>
 
         <!-- Map Section -->
@@ -1095,63 +1053,6 @@
             if (quickBtn) quickBtn.href = url;
             if (floatBtn) floatBtn.href = url;
         })();
-
-        /* =========================
-           Form -> WhatsApp submission
-        ========================= */
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.getElementById('contactForm');
-            const btn = document.getElementById('submitBtn');
-            if (!form || !btn) return;
-
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-
-                const firstName = (document.getElementById('firstName') || {}).value?.trim() || '';
-                const lastName  = (document.getElementById('lastName') || {}).value?.trim() || '';
-                const email     = (document.getElementById('email') || {}).value?.trim() || '';
-                const phone     = (document.getElementById('phone') || {}).value?.trim() || '';
-                const service   = (document.getElementById('service') || {}).value || 'Not specified';
-                const message   = (document.getElementById('message') || {}).value?.trim() || '';
-
-                // Hard validation (don’t trust HTML required)
-                if (!firstName || !lastName || !email || !phone || !message) {
-                    alert('Please fill in all required fields (First Name, Last Name, Email, Phone, and Message).');
-                    return;
-                }
-
-                const now = new Date();
-                const payload =
-`📩 CONTACT FORM SUBMISSION
-
-🏢 Brand: ${BUSINESS_NAME}
-👤 Name: ${firstName} ${lastName}
-📧 Email: ${email}
-📱 Phone: ${phone}
-🧾 Service Interest: ${service}
-
-📝 Message:
-${message}
-
-📅 ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
-
-                const waUrl = buildWaUrl(payload);
-
-                const original = btn.textContent;
-                btn.textContent = 'Opening WhatsApp...';
-                btn.disabled = true;
-
-                window.open(waUrl, '_blank', 'noopener,noreferrer');
-                showToast('WhatsApp opened. Press Send to submit.');
-
-                // Reset
-                setTimeout(() => {
-                    form.reset();
-                    btn.textContent = original;
-                    btn.disabled = false;
-                }, 700);
-            });
-        });
 
         /* =========================
            EXTREME PARTICLE SYSTEM
