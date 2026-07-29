@@ -723,31 +723,26 @@
         .map-header h2 { font-size: 36px; font-weight: 900; margin-bottom: 16px; }
         .map-header h2 span { color: var(--accent-yellow); text-shadow: 0 0 20px rgba(255, 235, 59, 0.4); }
 
-        .map-placeholder {
+        .map-embed {
             width: 100%;
             height: 400px;
             background: var(--primary-black);
             border-radius: 12px;
             border: 2px solid var(--border-gray);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 80px;
-            color: rgba(255, 235, 59, 0.2);
-            position: relative;
             overflow: hidden;
+            position: relative;
+            z-index: 1;
         }
-        .map-placeholder::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
+        .map-embed iframe {
+            display: block;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 235, 59, 0.1), transparent);
-            animation: mapScan 4s ease-in-out infinite;
+            border: 0;
+            /* Google's tiles are bright white; invert them so the map sits in
+               the dark page instead of glaring out of it. Delete this line to
+               show the standard light map. */
+            filter: invert(90%) hue-rotate(180deg) contrast(0.9) saturate(0.85);
         }
-        @keyframes mapScan { 0% { left: -100%; } 100% { left: 100%; } }
 
         .address-info { text-align: center; margin-top: 40px; position: relative; z-index: 1; }
         .address-info h3 { font-size: 24px; font-weight: 800; color: var(--accent-yellow); margin-bottom: 12px; }
@@ -955,13 +950,13 @@
                 <h2>Visit Our <span>Office</span></h2>
             </div>
 
-            <div class="map-placeholder" aria-label="Map placeholder">
-                🗺️
+            <div class="map-embed">
+                <iframe src="https://www.google.com/maps?q=475%20West%20Merrick%20Road%2C%20Valley%20Stream%2C%20NY%2011580&output=embed" title="Genius Credit Boutique office location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
 
             <div class="address-info">
                 <h3>Genius Credit Boutique</h3>
-                <p>W. Merrick Road<br>Valley Stream, New York, 11580</p>
+                <p>475 West Merrick Road, STE 202<br>Valley Stream, New York, 11580</p>
                 <p style="margin-top: 20px; color: var(--accent-yellow);">
                     <strong>Hours:</strong> Monday - Friday, 9:00 AM - 6:00 PM EST
                 </p>
