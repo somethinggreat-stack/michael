@@ -5,6 +5,24 @@
 
     RewriteEngine On
 
+    # --------------------------------------------------------------------
+    # Protect application internals
+    # --------------------------------------------------------------------
+    # The Laravel application lives INSIDE the web root, so every framework
+    # directory is otherwise reachable over HTTP. These rules must stay
+    # ABOVE the front-controller rule below.
+
+    # Block the framework directories outright.
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+
+    # Block project files that should never be served.
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|README\.md)$ - [F,L]
+
+    # Block dotfiles (.env, .gitignore, ...) but keep .well-known reachable
+    # so Let's Encrypt / AutoSSL renewals keep working.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule (^|/)\. - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -19,6 +37,19 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# --------------------------------------------------------------------
+# Second line of defence, in case mod_rewrite is ever unavailable.
+# --------------------------------------------------------------------
+<FilesMatch "(^\.env|^\.env\.|^\.git|^\.editorconfig$|^artisan$|\.(log|lock|sql|bak|ini|sh|yml|yaml)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php81” package as the default “PHP” programming language.

@@ -1,0 +1,39 @@
+# --- Secrets: never commit ---
+.env
+.env.backup
+.env.production
+auth.json
+
+# --- Dependencies (restore with: composer install --no-dev -o) ---
+/vendor
+/node_modules
+
+# --- Server / runtime artifacts ---
+error_log
+/storage/*.key
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*.php
+/bootstrap/cache/*.php
+.ea-php-cli.cache
+
+# --- Build output ---
+/build
+/hot
+
+# --- Tooling ---
+/.phpunit.cache
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.vscode
+
+# --- OS cruft ---
+.DS_Store
+Thumbs.db
+desktop.ini
