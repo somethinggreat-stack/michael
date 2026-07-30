@@ -41,6 +41,32 @@ return [
     | `php artisan config:cache`, where env() returns null.
     |
     */
+    /*
+    |--------------------------------------------------------------------------
+    | DisputeFox / DisputeSuite web form
+    |--------------------------------------------------------------------------
+    |
+    | The consultation form on /contact is our own branded markup posting to
+    | our own route. The server then forwards the submission to DisputeFox so
+    | the lead still lands in the CRM. These identifiers come from the
+    | "Option #3 - Custom Install" snippet in the DisputeFox portal; if the
+    | form is regenerated there, update tab_info_id and agreement_ids.
+    |
+    */
+    'disputefox' => [
+        'enabled'       => filter_var(env('DISPUTEFOX_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'url'           => env('DISPUTEFOX_URL', 'https://www.disputeprocess.com/CustumFieldController'),
+        'company_id'    => env('DISPUTEFOX_COMPANY_ID', '9498'),
+        'tab_info_id'   => env('DISPUTEFOX_TAB_INFO_ID', '30198'),
+        'agreement_ids' => env('DISPUTEFOX_AGREEMENT_IDS', '14405'),
+
+        // Pipeline defaults copied from the generated snippet.
+        'workflow_statusid' => env('DISPUTEFOX_WORKFLOW_STATUS', '30'),
+        'folder_statusid'   => env('DISPUTEFOX_FOLDER_STATUS', '5'),
+        'cust_type'         => env('DISPUTEFOX_CUST_TYPE', '1'),
+        'portal_access'     => env('DISPUTEFOX_PORTAL_ACCESS', '1'),
+    ],
+
     'authorize_net' => [
         'environment'               => env('AUTHORIZE_NET_ENV', 'production'),
         'api_login_id'              => env('AUTHORIZE_NET_API_LOGIN_ID'),

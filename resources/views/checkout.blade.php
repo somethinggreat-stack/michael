@@ -209,9 +209,6 @@
                         </div>
                     </div>
 
-                    <div class="secure-strip">
-                        🔒 Your card is sent directly to Authorize.Net. It never touches our servers.
-                    </div>
                 </div>
             </div>
 

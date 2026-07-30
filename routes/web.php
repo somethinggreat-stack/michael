@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthorizeNetWebhookController;
+use App\Http\Controllers\BusinessOnboardingController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,13 +49,31 @@ Route::get('/vlog', function () {
 
 /*
 |--------------------------------------------------------------------------
+| Lead capture
+|--------------------------------------------------------------------------
+| The consultation form saves here first, then the server forwards it on to
+| DisputeFox. The popup is ours alone and does not touch the CRM.
+*/
+
+Route::post('/free-consultation', [LeadController::class, 'consultation'])->name('lead.consultation');
+Route::post('/popup-lead',        [LeadController::class, 'popup'])->name('lead.popup');
+
+/*
+|--------------------------------------------------------------------------
 | Client onboarding — the single link sent to a new client
 |--------------------------------------------------------------------------
 */
 
+// Credit repair intake — SSN, photo ID, credit monitoring login.
 Route::get('/onboarding',           [OnboardingController::class, 'show'])->name('onboarding.show');
 Route::post('/onboarding',          [OnboardingController::class, 'submit'])->name('onboarding.submit');
 Route::get('/onboarding/thank-you', [OnboardingController::class, 'thanks'])->name('onboarding.thanks');
+
+// Business intake — EIN, entity details, formation documents. Different
+// service, different questions, so it is a separate form and table.
+Route::get('/business-onboarding',           [BusinessOnboardingController::class, 'show'])->name('business-onboarding.show');
+Route::post('/business-onboarding',          [BusinessOnboardingController::class, 'submit'])->name('business-onboarding.submit');
+Route::get('/business-onboarding/thank-you', [BusinessOnboardingController::class, 'thanks'])->name('business-onboarding.thanks');
 
 /*
 |--------------------------------------------------------------------------
@@ -63,9 +83,10 @@ Route::get('/onboarding/thank-you', [OnboardingController::class, 'thanks'])->na
 | so "thank-you" and "process" are never swallowed as a plan slug.
 */
 
-Route::get('/checkout/thank-you', [CheckoutController::class, 'thanks'])->name('checkout.thanks');
-Route::post('/checkout/process',  [CheckoutController::class, 'process'])->name('checkout.process');
-Route::get('/checkout/{plan?}',   [CheckoutController::class, 'show'])->name('checkout.show');
+// A paid client is sent straight to /onboarding, so there is no separate
+// checkout thank-you page — the onboarding form confirms the payment itself.
+Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::get('/checkout/{plan?}',  [CheckoutController::class, 'show'])->name('checkout.show');
 
 // Authorize.Net posts here server-to-server. CSRF-exempt in VerifyCsrfToken;
 // authenticity is proven by the X-ANET-Signature HMAC instead.
@@ -90,12 +111,25 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
         Route::get('/',       [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/search', [DashboardController::class, 'search'])->name('search');
 
+        // ── Leads: two capture points, one table ──
+        Route::get('/contact-leads',  [DashboardController::class, 'contactLeads'])->name('contact-leads');
+        Route::get('/popup-leads',    [DashboardController::class, 'popupLeads'])->name('popup-leads');
+        Route::get('/leads/{lead}',   [DashboardController::class, 'leadShow'])->name('leads.show');
+        Route::patch('/leads/{lead}', [DashboardController::class, 'leadUpdate'])->name('leads.update');
+
         // ── Client files ──
         Route::get('/client-files',                [DashboardController::class, 'onboarding'])->name('onboarding');
         Route::get('/client-files/{onboarding}',   [DashboardController::class, 'onboardingShow'])->name('onboarding.show');
         Route::patch('/client-files/{onboarding}', [DashboardController::class, 'onboardingUpdate'])->name('onboarding.update');
         Route::get('/client-files/{onboarding}/document/{field}', [DashboardController::class, 'onboardingDocument'])
             ->name('onboarding.document');
+
+        // ── Business files ──
+        Route::get('/business-files',              [DashboardController::class, 'businessFiles'])->name('business-files');
+        Route::get('/business-files/{business}',   [DashboardController::class, 'businessShow'])->name('business-files.show');
+        Route::patch('/business-files/{business}', [DashboardController::class, 'businessUpdate'])->name('business-files.update');
+        Route::get('/business-files/{business}/document/{field}', [DashboardController::class, 'businessDocument'])
+            ->name('business-files.document');
 
         // ── Billing ──
         Route::get('/payments',           [DashboardController::class, 'payments'])->name('payments');

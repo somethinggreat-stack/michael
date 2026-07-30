@@ -27,9 +27,14 @@ class OnboardingController extends Controller
 
     public function show()
     {
+        // Set by the checkout when the client is redirected here straight after
+        // paying, so the page can confirm the payment before asking for more.
+        $invoice = session('gcb_last_invoice');
+
         return view('onboarding', [
             'suffixes'   => OnboardingSubmission::SUFFIXES,
             'monitoring' => OnboardingSubmission::MONITORING_SERVICES,
+            'payment'    => $invoice ? \App\Models\Payment::where('invoice_number', $invoice)->first() : null,
         ]);
     }
 

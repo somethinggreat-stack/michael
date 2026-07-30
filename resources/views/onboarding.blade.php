@@ -73,6 +73,20 @@
             background: rgba(229,57,53,.1); border-color: rgba(229,57,53,.4); color: #ff8a85;
         }
 
+        .paid-banner {
+            display: flex; gap: 14px; align-items: flex-start;
+            background: rgba(37,211,102,.09); border: 1px solid rgba(37,211,102,.4);
+            border-radius: 12px; padding: 18px 20px; margin-bottom: 26px;
+            font-size: 14px; color: #cfe9d8; line-height: 1.6;
+        }
+        .paid-banner strong { color: var(--green); }
+        .paid-tick {
+            flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(37,211,102,.15); border: 1px solid var(--green);
+            color: var(--green); font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+        }
+
         .secure-note {
             display: flex; gap: 12px; align-items: flex-start;
             background: rgba(37,211,102,.07); border: 1px solid rgba(37,211,102,.3);
@@ -107,6 +121,17 @@
         <h1>Client <span>Onboarding</span></h1>
         <p>Complete this once and your file is ready to go. It takes about five minutes — have your ID and a recent utility bill handy.</p>
     </div>
+
+    @if(!empty($payment))
+        <div class="paid-banner">
+            <span class="paid-tick">✓</span>
+            <div>
+                <strong>Payment received — ${{ number_format($payment->amount, 2) }} for {{ $payment->plan_label }}.</strong><br>
+                Invoice {{ $payment->invoice_number }}. Last step: complete the form below so we can pull your
+                reports and start disputes.
+            </div>
+        </div>
+    @endif
 
     @if($errors->any())
         <div class="alert">

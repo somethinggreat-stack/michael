@@ -1023,5 +1023,6 @@
       }
     });
   </script>
+@include('partials.popup')
 </body>
 </html>

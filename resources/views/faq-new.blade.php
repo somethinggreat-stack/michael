@@ -1278,5 +1278,6 @@ menuToggle.addEventListener('click', () => {
     navbar.classList.toggle('open');
 });
 </script>
+@include('partials.popup')
 </body>
 </html>

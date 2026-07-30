@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BusinessOnboardingSubmission;
+use App\Models\Lead;
 use App\Models\OnboardingSubmission;
 use App\Models\Payment;
 use App\Models\Subscription;
@@ -25,6 +27,9 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'stats' => [
+                'contact_leads_new' => Lead::source(Lead::SOURCE_CONTACT)->where('status', 'new')->count(),
+                'popup_leads_new'   => Lead::source(Lead::SOURCE_POPUP)->where('status', 'new')->count(),
+                'leads_total'       => Lead::count(),
                 'onboarding_new'   => OnboardingSubmission::where('status', 'new')->count(),
                 'onboarding_total' => OnboardingSubmission::count(),
                 'clients_active'   => OnboardingSubmission::where('status', 'active')->count(),
@@ -35,9 +40,53 @@ class DashboardController extends Controller
                 'mrr'              => Subscription::where('status', 'active')->sum('recurring_amount'),
             ],
 
+            'recentLeads'      => Lead::latest()->limit(8)->get(),
             'recentOnboarding' => OnboardingSubmission::latest()->limit(8)->get(),
             'recentPayments'   => Payment::latest()->limit(8)->get(),
         ]);
+    }
+
+    // ───────────────────────── Leads ─────────────────────────
+
+    public function contactLeads(Request $request)
+    {
+        return $this->leadIndex($request, Lead::SOURCE_CONTACT, 'Contact Page Leads');
+    }
+
+    public function popupLeads(Request $request)
+    {
+        return $this->leadIndex($request, Lead::SOURCE_POPUP, 'Popup Leads');
+    }
+
+    private function leadIndex(Request $request, string $source, string $heading)
+    {
+        return view('admin.leads', [
+            'rows' => Lead::source($source)
+                ->search($request->query('q'))
+                ->status($request->query('status'))
+                ->latest()
+                ->paginate(self::PER_PAGE)
+                ->withQueryString(),
+            'statuses' => Lead::STATUSES,
+            'heading'  => $heading,
+            'source'   => $source,
+        ]);
+    }
+
+    public function leadShow(Request $request, Lead $lead)
+    {
+        return view('admin.lead-show', [
+            'row'      => $lead,
+            'statuses' => Lead::STATUSES,
+            'reveal'   => $request->boolean('reveal'),
+        ]);
+    }
+
+    public function leadUpdate(Request $request, Lead $lead)
+    {
+        $lead->update($this->statusPayload($request, Lead::STATUSES));
+
+        return back()->with('success', 'Lead updated.');
     }
 
     // ─────────────────────── Onboarding ───────────────────────
@@ -84,6 +133,50 @@ class DashboardController extends Controller
         );
 
         $path = $onboarding->{$field . '_path'};
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return response()->file(Storage::disk('local')->path($path));
+    }
+
+    // ─────────────────── Business onboarding ───────────────────
+
+    public function businessFiles(Request $request)
+    {
+        return view('admin.business-files', [
+            'rows' => BusinessOnboardingSubmission::search($request->query('q'))
+                ->status($request->query('status'))
+                ->latest()
+                ->paginate(self::PER_PAGE)
+                ->withQueryString(),
+            'statuses' => BusinessOnboardingSubmission::STATUSES,
+        ]);
+    }
+
+    public function businessShow(Request $request, BusinessOnboardingSubmission $business)
+    {
+        return view('admin.business-file-show', [
+            'row'      => $business,
+            'statuses' => BusinessOnboardingSubmission::STATUSES,
+            'reveal'   => $request->boolean('reveal'),
+        ]);
+    }
+
+    public function businessUpdate(Request $request, BusinessOnboardingSubmission $business)
+    {
+        $business->update($this->statusPayload($request, BusinessOnboardingSubmission::STATUSES));
+
+        return back()->with('success', 'Business file updated.');
+    }
+
+    public function businessDocument(BusinessOnboardingSubmission $business, string $field)
+    {
+        abort_unless(
+            array_key_exists($field, BusinessOnboardingSubmission::DOCUMENT_FIELDS),
+            404
+        );
+
+        $path = $business->{$field . '_path'};
 
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
@@ -165,6 +258,7 @@ class DashboardController extends Controller
 
         return view('admin.search', [
             'q'          => $q,
+            'leads'      => $q ? Lead::search($q)->latest()->limit(25)->get() : collect(),
             'onboarding' => $q ? OnboardingSubmission::search($q)->latest()->limit(25)->get() : collect(),
             'payments'   => $q ? Payment::search($q)->latest()->limit(25)->get() : collect(),
         ]);

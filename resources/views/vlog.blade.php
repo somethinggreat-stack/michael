@@ -1025,5 +1025,6 @@ const SHORTS = [
       });
     }
   </script>
+@include('partials.popup')
 </body>
 </html>

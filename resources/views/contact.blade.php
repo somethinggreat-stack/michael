@@ -621,6 +621,28 @@
         }
 
         .contact-form { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+
+        /* Consultation form feedback */
+        .form-success, .form-error {
+            max-width: 700px; margin: 0 auto 26px; padding: 16px 20px;
+            border-radius: 10px; font-size: 14.5px; line-height: 1.6;
+            position: relative; z-index: 1; border: 1px solid;
+        }
+        .form-success { background: rgba(37,211,102,.1); border-color: rgba(37,211,102,.45); color: #8ff0b6; }
+        .form-error   { background: rgba(229,57,53,.1); border-color: rgba(229,57,53,.45); color: #ff8a85; }
+        .field-err { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #ff8a85; }
+        .form-note {
+            max-width: 700px; margin: -6px auto 22px; font-size: 12.5px;
+            color: var(--text-gray); position: relative; z-index: 1;
+        }
+        .consent-row {
+            display: flex; gap: 12px; align-items: flex-start; margin-top: 22px;
+            font-size: 13.5px; color: var(--text-gray); line-height: 1.6; cursor: pointer;
+        }
+        .consent-row input {
+            width: 18px; height: 18px; margin-top: 2px;
+            accent-color: var(--accent-yellow); flex-shrink: 0; cursor: pointer;
+        }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
         .form-group { margin-bottom: 20px; }
 
@@ -932,16 +954,101 @@
             </div>
         </div>
 
-        <!-- Free Consultation Form (DisputeSuite CRM embed) -->
+        <!-- Free Consultation Form -->
         <div class="contact-form-section" id="consultation">
             <div class="form-header">
                 <h2>Free Credit <span>Consultation</span></h2>
-                <p>Complete the form below to speak with one of our credit repair professionals.</p>
+                <p>Enter your details below to speak with one of our pros.</p>
             </div>
 
-            <div class="crm-form-embed">
-                <iframe src="https://www.disputeprocess.com/jsp/custom_form.jsp?tab_id=aTVCcWp1Q1VmMnl2L1RZMUlUbzluZz09&cust_type=1&company_id=eHUvM1dNYXQ2SWxqTlJXQm8xWXhmUT09&isLinkFromIframe=1&redirect_url=" height="850" width="100%" style="background:white" frameborder="0" title="Free Credit Consultation Form" loading="lazy"></iframe>
-            </div>
+            @if(session('lead_success'))
+                <div class="form-success">
+                    <strong>Thank you!</strong> Your consultation request is in. One of our credit
+                    specialists will reach out shortly.
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="form-error">
+                    Please correct the highlighted field{{ $errors->count() === 1 ? '' : 's' }} below.
+                </div>
+            @endif
+
+            <form class="contact-form" method="POST" action="{{ route('lead.consultation') }}" id="consultationForm">
+                @csrf
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name *</label>
+                        <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}" required>
+                        @error('first_name')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name *</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}" required>
+                        @error('last_name')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required>
+                        @error('email')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Cell Phone — For Texting Only</label>
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="(___) ___-____">
+                        @error('phone')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="monitoring_agency">Choose Your Monitoring Agency *</label>
+                        <select id="monitoring_agency" name="monitoring_agency" required>
+                            <option value="">Select from the list…</option>
+                            @foreach(\App\Models\Lead::MONITORING_AGENCIES as $id => $name)
+                                <option value="{{ $id }}" @selected(old('monitoring_agency') === $id)>{{ $name }}</option>
+                            @endforeach
+                        </select>
+                        @error('monitoring_agency')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-group">
+                        <label for="monitoring_password">Monitoring Password *</label>
+                        <input type="password" id="monitoring_password" name="monitoring_password" autocomplete="off" required>
+                        @error('monitoring_password')<span class="field-err">{{ $message }}</span>@enderror
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ssn_last4">Last 4 of Social Security Number *</label>
+                    <input type="text" id="ssn_last4" name="ssn_last4" value="{{ old('ssn_last4') }}"
+                           inputmode="numeric" maxlength="4" placeholder="0000" required
+                           style="max-width: 180px;">
+                    @error('ssn_last4')<span class="field-err">{{ $message }}</span>@enderror
+                </div>
+
+                <div class="form-note">
+                    🔒 Used once to pull your live 3-bureau report and build your plan. Stored encrypted.
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Tell Us About Your Credit Situation</label>
+                    <textarea id="message" name="message" placeholder="Write here…">{{ old('message') }}</textarea>
+                </div>
+
+                <label class="consent-row" for="sms_consent">
+                    <input type="checkbox" id="sms_consent" name="sms_consent" value="1" required @checked(old('sms_consent'))>
+                    <span>I agree to receive email and/or SMS text message communication from Genius Credit
+                    Boutique. I reserve the right to opt out at any time by replying &ldquo;STOP&rdquo;.</span>
+                </label>
+                @error('sms_consent')<span class="field-err" style="display:block; text-align:center;">{{ $message }}</span>@enderror
+
+                <div class="form-submit">
+                    <button type="submit" class="submit-button" id="consultBtn">Yes! Please Help Me</button>
+                </div>
+            </form>
         </div>
 
         <!-- Map Section -->
@@ -1131,5 +1238,6 @@
             });
         })();
     </script>
+@include('partials.popup')
 </body>
 </html>

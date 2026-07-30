@@ -230,11 +230,30 @@
             <span>Overview</span>
         </a>
 
+        <div class="nav-section">Leads</div>
+        @php
+            $newContactLeads = \App\Models\Lead::where('source','contact_form')->where('status','new')->count();
+            $newPopupLeads   = \App\Models\Lead::where('source','popup')->where('status','new')->count();
+            $newOnboarding   = \App\Models\OnboardingSubmission::where('status','new')->count();
+        @endphp
+        <a href="{{ route('admin.contact-leads') }}" class="nav-item {{ request()->routeIs('admin.contact-leads') ? 'active' : '' }}">
+            <span>Contact Page</span>
+            @if($newContactLeads)<span class="nav-count">{{ $newContactLeads }}</span>@endif
+        </a>
+        <a href="{{ route('admin.popup-leads') }}" class="nav-item {{ request()->routeIs('admin.popup-leads') ? 'active' : '' }}">
+            <span>Popup</span>
+            @if($newPopupLeads)<span class="nav-count">{{ $newPopupLeads }}</span>@endif
+        </a>
+
         <div class="nav-section">Clients</div>
-        @php $newOnboarding = \App\Models\OnboardingSubmission::where('status','new')->count(); @endphp
+        @php $newBusiness = \App\Models\BusinessOnboardingSubmission::where('status','new')->count(); @endphp
         <a href="{{ route('admin.onboarding') }}" class="nav-item {{ request()->routeIs('admin.onboarding*') ? 'active' : '' }}">
             <span>Client Files</span>
             @if($newOnboarding)<span class="nav-count">{{ $newOnboarding }}</span>@endif
+        </a>
+        <a href="{{ route('admin.business-files') }}" class="nav-item {{ request()->routeIs('admin.business-files*') ? 'active' : '' }}">
+            <span>Business Files</span>
+            @if($newBusiness)<span class="nav-count">{{ $newBusiness }}</span>@endif
         </a>
 
         <div class="nav-section">Billing</div>

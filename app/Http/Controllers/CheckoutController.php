@@ -303,20 +303,30 @@ class CheckoutController extends Controller
 
         session()->put('gcb_last_invoice', $invoiceNumber);
 
+        // Straight to onboarding — the client is warm right now, and the file
+        // cannot be worked until they complete it. Both onboarding pages show a
+        // payment receipt banner off the session so nothing is lost.
         return response()->json([
             'success'  => true,
             'message'  => 'Payment approved.',
             'invoice'  => $invoiceNumber,
-            'redirect' => route('checkout.thanks'),
+            'redirect' => $this->onboardingRouteFor($planKey),
         ]);
     }
 
-    public function thanks()
+    /**
+     * Business services collect an EIN and formation documents; credit repair
+     * collects an SSN, a photo ID and a monitoring login. Sending a business
+     * client to the personal form would ask for all the wrong things, so the
+     * plan decides which intake they land on.
+     */
+    private function onboardingRouteFor(string $planKey): string
     {
-        $invoice = session('gcb_last_invoice');
-        $payment = $invoice ? Payment::where('invoice_number', $invoice)->first() : null;
+        $businessPlans = ['business-credit'];
 
-        return view('checkout-thanks', ['payment' => $payment]);
+        return in_array($planKey, $businessPlans, true)
+            ? route('business-onboarding.show')
+            : route('onboarding.show');
     }
 
     // ─────────────────────────────────────────────────────────────

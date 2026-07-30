@@ -4,6 +4,16 @@
 @section('content')
 
     <div class="stat-grid">
+        <div class="stat red">
+            <div class="stat-label">New Contact Leads</div>
+            <div class="stat-value">{{ $stats['contact_leads_new'] }}</div>
+            <div class="stat-meta">Free consultation form</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">New Popup Leads</div>
+            <div class="stat-value">{{ $stats['popup_leads_new'] }}</div>
+            <div class="stat-meta">{{ $stats['leads_total'] }} leads all time</div>
+        </div>
         <div class="stat">
             <div class="stat-label">New Client Files</div>
             <div class="stat-value">{{ $stats['onboarding_new'] }}</div>
@@ -23,6 +33,43 @@
             <div class="stat-label">Payments Taken</div>
             <div class="stat-value">{{ $stats['payments_total'] }}</div>
             <div class="stat-meta">Approved transactions</div>
+        </div>
+    </div>
+
+    {{-- Latest leads --}}
+    <div class="panel">
+        <div class="panel-head">
+            <div class="panel-title">Latest Leads</div>
+            <div style="display:flex; gap:8px;">
+                <a href="{{ route('admin.contact-leads') }}" class="btn btn-sm">Contact page</a>
+                <a href="{{ route('admin.popup-leads') }}" class="btn btn-sm">Popup</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>From Page</th><th>Status</th><th>When</th></tr></thead>
+                <tbody>
+                @forelse($recentLeads as $row)
+                    <tr onclick="window.location='{{ route('admin.leads.show', $row) }}'" style="cursor:pointer">
+                        <td class="cell-name">{{ $row->full_name }}</td>
+                        <td>
+                            <div>{{ $row->email ?: '—' }}</div>
+                            <div class="cell-sub">{{ $row->phone ?: '' }}</div>
+                        </td>
+                        <td>
+                            <span class="badge {{ $row->source === 'contact_form' ? 'badge-progress' : 'badge-neutral' }}">
+                                {{ $row->source === 'contact_form' ? 'Contact' : 'Popup' }}
+                            </span>
+                        </td>
+                        <td class="muted mono">{{ $row->source_page ?: '—' }}</td>
+                        <td>@include('admin.partials.badge', ['status' => $row->status])</td>
+                        <td class="muted nowrap">{{ $row->created_at->diffForHumans() }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty">No leads yet.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 
