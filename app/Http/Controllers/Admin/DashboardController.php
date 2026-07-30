@@ -21,35 +21,88 @@ class DashboardController extends Controller
     /**
      * Overview — the "everything in one place" screen.
      */
+    /** The business runs on Eastern time, so "today" must mean today in NY. */
+    private const TZ = 'America/New_York';
+
     public function index()
     {
-        $revenueThisMonth = Payment::approved()
-            ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
-            ->sum('amount');
+        // Timestamps are stored in UTC. Work out the Eastern day and month
+        // boundaries, then convert them back to UTC for the queries — using
+        // UTC midnight would roll "today" over five hours early in New York.
+        $nowEst      = now()->setTimezone(self::TZ);
+        $dayStart    = $nowEst->copy()->startOfDay()->utc();
+        $dayEnd      = $nowEst->copy()->endOfDay()->utc();
+        $monthStart  = $nowEst->copy()->startOfMonth()->startOfDay()->utc();
+        $monthEnd    = $nowEst->copy()->endOfMonth()->endOfDay()->utc();
+
+        $today = fn ($query) => $query->whereBetween('created_at', [$dayStart, $dayEnd]);
+
+        $leadCounts = fn (string $source) => [
+            'total' => Lead::source($source)->count(),
+            'new'   => Lead::source($source)->where('status', 'new')->count(),
+            'today' => $today(Lead::source($source))->count(),
+        ];
+
+        $submissionsTotal = Lead::count()
+            + OnboardingSubmission::count()
+            + BusinessOnboardingSubmission::count()
+            + ReportReview::count();
+
+        $submissionsToday = $today(Lead::query())->count()
+            + $today(OnboardingSubmission::query())->count()
+            + $today(BusinessOnboardingSubmission::query())->count()
+            + $today(ReportReview::query())->count();
 
         return view('admin.dashboard', [
-            'stats' => [
-                'contact_leads_new' => Lead::source(Lead::SOURCE_CONTACT)->where('status', 'new')->count(),
-                'popup_leads_new'   => Lead::source(Lead::SOURCE_POPUP)->where('status', 'new')->count(),
-                'leads_new'         => Lead::where('status', 'new')->count(),
-                'leads_total'       => Lead::count(),
-                'credit_clients'    => Payment::approved()
-                    ->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS)
-                    ->distinct('email')->count('email'),
-                'reviews_new'       => ReportReview::where('status', 'new')->count(),
-                'onboarding_new'   => OnboardingSubmission::where('status', 'new')->count(),
-                'onboarding_total' => OnboardingSubmission::count(),
-                'clients_active'   => OnboardingSubmission::where('status', 'active')->count(),
-                'subs_active'      => Subscription::where('status', 'active')->count(),
-                'revenue_month'    => $revenueThisMonth,
-                'revenue_total'    => Payment::approved()->sum('amount'),
-                'payments_total'   => Payment::approved()->count(),
-                'mrr'              => Subscription::where('status', 'active')->sum('recurring_amount'),
+            'nowEst'           => $nowEst,
+            'submissionsTotal' => $submissionsTotal,
+            'submissionsToday' => $submissionsToday,
+
+            'money' => [
+                'gross'      => Payment::approved()->sum('amount'),
+                'refunded'   => Payment::whereIn('status', ['refunded', 'voided'])->sum('amount'),
+                'today'      => $today(Payment::approved())->sum('amount'),
+                'month'      => Payment::approved()->whereBetween('created_at', [$monthStart, $monthEnd])->sum('amount'),
+                'mrr'        => Subscription::where('status', 'active')->sum('recurring_amount'),
+                'subs_active'=> Subscription::where('status', 'active')->count(),
+                'subs_stuck' => Subscription::where('status', 'pending')->whereNotNull('last_error')->count(),
+                'payments'   => Payment::approved()->count(),
+                'declined'   => Payment::where('status', 'declined')->count(),
+                'webhooks'   => \App\Models\WebhookEvent::count(),
+                'webhooks_today' => $today(\App\Models\WebhookEvent::query())->count(),
             ],
 
-            'recentLeads'      => Lead::latest()->limit(8)->get(),
-            'recentOnboarding' => OnboardingSubmission::latest()->limit(8)->get(),
-            'recentPayments'   => Payment::latest()->limit(8)->get(),
+            'forms' => [
+                'credit_clients' => [
+                    'total' => Payment::approved()->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS)
+                        ->distinct('email')->count('email'),
+                    'today' => $today(Payment::approved()->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS))
+                        ->distinct('email')->count('email'),
+                    'new'   => null,
+                ],
+                'client_files' => [
+                    'total' => OnboardingSubmission::count(),
+                    'new'   => OnboardingSubmission::where('status', 'new')->count(),
+                    'today' => $today(OnboardingSubmission::query())->count(),
+                ],
+                'business_files' => [
+                    'total' => BusinessOnboardingSubmission::count(),
+                    'new'   => BusinessOnboardingSubmission::where('status', 'new')->count(),
+                    'today' => $today(BusinessOnboardingSubmission::query())->count(),
+                ],
+                'report_reviews' => [
+                    'total' => ReportReview::count(),
+                    'new'   => ReportReview::where('status', 'new')->count(),
+                    'today' => $today(ReportReview::query())->count(),
+                ],
+                'contact_leads'  => $leadCounts(Lead::SOURCE_CONTACT),
+                'popup_leads'    => $leadCounts(Lead::SOURCE_POPUP),
+                'download_leads' => $leadCounts(Lead::SOURCE_DOWNLOAD),
+            ],
+
+            'recentLeads'      => Lead::latest()->limit(6)->get(),
+            'recentOnboarding' => OnboardingSubmission::latest()->limit(6)->get(),
+            'recentPayments'   => Payment::latest()->limit(6)->get(),
         ]);
     }
 

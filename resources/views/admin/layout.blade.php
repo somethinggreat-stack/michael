@@ -66,7 +66,7 @@
 
         .brand {
             flex-shrink: 0;
-            padding: 22px 22px 18px;
+            padding: 18px 22px 15px;
             border-bottom: 1px solid var(--border);
         }
         .brand-name {
@@ -79,21 +79,26 @@
             letter-spacing: 1.8px; margin-top: 6px; font-weight: 700;
         }
 
+        /* Compact enough to fit a laptop screen without scrolling. The
+           scrollbar is hidden rather than removed, so a very short window
+           still reaches the last item instead of clipping it. */
         .nav {
             flex: 1; min-height: 0; overflow-y: auto;
-            padding: 14px 0 18px;
-            scrollbar-width: thin;
+            padding: 8px 0 12px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
+        .nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
         .nav-section {
-            font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.6px;
-            color: var(--text-3); padding: 16px 22px 7px; font-weight: 800;
+            font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-3); padding: 12px 22px 5px; font-weight: 800;
         }
 
         .nav-item {
-            display: flex; align-items: center; gap: 11px;
-            margin: 1px 10px; padding: 9px 12px; border-radius: 9px;
-            font-size: 13.5px; font-weight: 600; color: var(--text-2);
+            display: flex; align-items: center; gap: 10px;
+            margin: 1px 10px; padding: 7px 12px; border-radius: 8px;
+            font-size: 13px; font-weight: 600; color: var(--text-2);
             position: relative;
             transition: background .14s ease, color .14s ease;
         }
@@ -119,12 +124,6 @@
             min-width: 19px; height: 19px; padding: 0 6px; border-radius: 10px;
             display: inline-flex; align-items: center; justify-content: center;
             box-shadow: 0 0 0 3px rgba(229,57,53,.12);
-        }
-
-        .sidebar-foot {
-            flex-shrink: 0; padding: 14px 22px;
-            border-top: 1px solid var(--border);
-            font-size: 11px; color: var(--text-3);
         }
 
         /* ══════════ MAIN ══════════ */
@@ -400,8 +399,6 @@
             <span class="label">Onboarding Link</span>
         </a>
     </nav>
-
-    <div class="sidebar-foot">Genius Credit Boutique &middot; {{ now()->format('M Y') }}</div>
 </aside>
 
 <div class="main">
