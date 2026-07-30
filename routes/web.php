@@ -4,8 +4,6 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthorizeNetWebhookController;
 use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\LeadController;
 use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,15 +44,6 @@ Route::get('/team', function () {
 Route::get('/vlog', function () {
     return view('vlog');
 })->name('vlog');
-
-/*
-|--------------------------------------------------------------------------
-| Form capture
-|--------------------------------------------------------------------------
-*/
-
-Route::post('/lead',    [LeadController::class, 'submit'])->name('lead.submit');
-Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
 /*
 |--------------------------------------------------------------------------
@@ -100,16 +89,6 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
 
         Route::get('/',       [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/search', [DashboardController::class, 'search'])->name('search');
-
-        // ── Leads ──
-        Route::get('/leads',          [DashboardController::class, 'leads'])->name('leads');
-        Route::get('/leads/{lead}',   [DashboardController::class, 'leadShow'])->name('leads.show');
-        Route::patch('/leads/{lead}', [DashboardController::class, 'leadUpdate'])->name('leads.update');
-
-        // ── Messages ──
-        Route::get('/contacts',             [DashboardController::class, 'contacts'])->name('contacts');
-        Route::get('/contacts/{contact}',   [DashboardController::class, 'contactShow'])->name('contacts.show');
-        Route::patch('/contacts/{contact}', [DashboardController::class, 'contactUpdate'])->name('contacts.update');
 
         // ── Client files ──
         Route::get('/client-files',                [DashboardController::class, 'onboarding'])->name('onboarding');

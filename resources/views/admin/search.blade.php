@@ -12,57 +12,13 @@
     </div>
 
     @if($q === '')
-        <div class="panel"><div class="empty">Type a name, email, phone number, invoice or file reference to find someone across every table.</div></div>
+        <div class="panel"><div class="empty">Type a name, email, phone number, invoice or file reference to find a client.</div></div>
     @else
-        @php $totalHits = $leads->count() + $contacts->count() + $onboarding->count() + $payments->count(); @endphp
+        @php $totalHits = $onboarding->count() + $payments->count(); @endphp
 
         <p class="muted" style="margin-bottom:20px">
             {{ $totalHits }} result{{ $totalHits === 1 ? '' : 's' }} for &ldquo;{{ $q }}&rdquo;
         </p>
-
-        @if($leads->isNotEmpty())
-            <div class="panel">
-                <div class="panel-head"><div class="panel-title">Leads ({{ $leads->count() }})</div></div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Name</th><th>Contact</th><th>From Page</th><th>Status</th><th>When</th></tr></thead>
-                        <tbody>
-                        @foreach($leads as $row)
-                            <tr onclick="window.location='{{ route('admin.leads.show', $row) }}'" style="cursor:pointer">
-                                <td class="cell-name">{{ $row->full_name }}</td>
-                                <td>{{ $row->email ?: $row->phone }}</td>
-                                <td class="muted mono">{{ $row->source_page ?: '—' }}</td>
-                                <td>@include('admin.partials.badge', ['status' => $row->status])</td>
-                                <td class="muted nowrap">{{ $row->created_at->format('M j, Y') }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
-
-        @if($contacts->isNotEmpty())
-            <div class="panel">
-                <div class="panel-head"><div class="panel-title">Messages ({{ $contacts->count() }})</div></div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Status</th><th>When</th></tr></thead>
-                        <tbody>
-                        @foreach($contacts as $row)
-                            <tr onclick="window.location='{{ route('admin.contacts.show', $row) }}'" style="cursor:pointer">
-                                <td class="cell-name">{{ $row->full_name }}</td>
-                                <td>{{ $row->email }}</td>
-                                <td class="muted">{{ Str::limit($row->message, 55) }}</td>
-                                <td>@include('admin.partials.badge', ['status' => $row->status])</td>
-                                <td class="muted nowrap">{{ $row->created_at->format('M j, Y') }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
 
         @if($onboarding->isNotEmpty())
             <div class="panel">

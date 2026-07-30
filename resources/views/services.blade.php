@@ -2027,7 +2027,7 @@
                         <p style="font-size: 14px; color: var(--text-gray);">Trust is earned.</p>
                     </div>
                     
-                    <a href="https://Simplecheckout.authorize.net/payment/CatalogPayment.aspx?LinkId=888cdcd9-0d22-4d3c-a3fc-188ebaf4f9f8" class="service-button" style="margin-top: 20px;">START WITH THE TESTER-PROGRAM TODAY</a>
+                    <a href="{{ route('checkout.show', 'tester') }}" class="service-button" style="margin-top: 20px;">START WITH THE TESTER-PROGRAM TODAY</a>
                 </div>
             </div>
 
@@ -2062,7 +2062,7 @@
                         <li>Designed for long-term success</li>
                     </ul>
                     
-                    <a href="https://Simplecheckout.authorize.net/payment/CatalogPayment.aspx?LinkId=be4d97e7-2496-45fe-a917-632cc438a1e5" class="service-button">START THE CHOPPER NOW</a>
+                    <a href="{{ route('checkout.show', 'chopper') }}" class="service-button">START THE CHOPPER NOW</a>
                 </div>
 
                 <!-- ALL-OUT-BLITZ -->
@@ -2129,7 +2129,7 @@
                     <p>
                         Designed for Post-Bankruptcy-Recovery with structured rebuilding.
                     </p>
-                    <a href="https://Simplecheckout.authorize.net/payment/CatalogPayment.aspx?LinkId=6c87e141-4403-4512-b220-d0b209116800" class="service-button" style="margin-top: 20px;">Start My Credit Repair</a>
+                    <a href="{{ route('checkout.show', 'bankruptcy-rebuilder') }}" class="service-button" style="margin-top: 20px;">Start My Credit Repair</a>
                 </div>
 
                 <div class="additional-service-card">
@@ -2175,7 +2175,7 @@
                     <p>
                         Business fundability strategy coaching and compliance foundations for entrepreneurs.
                     </p>
-                    <a href="https://Simplecheckout.authorize.net/payment/CatalogPayment.aspx?LinkId=463351e6-b519-4650-aab9-7a17a20f2f22" class="service-button" style="margin-top: 20px;">Get Started</a>
+                    <a href="{{ route('checkout.show', 'business-credit') }}" class="service-button" style="margin-top: 20px;">Get Started</a>
                 </div>
             </div>
 
@@ -2225,7 +2225,7 @@
                         </ul>
                     </div>
 
-                    <a href="https://Simplecheckout.authorize.net/payment/CatalogPayment.aspx?LinkId=0bc95322-d5a4-42e6-8952-505c24a6c36d" class="onboarding-button">Start My Credit Repair</a>
+                    <a href="{{ route('checkout.show', 'file-setup') }}" class="onboarding-button">Start My Credit Repair</a>
                 </div>
             </div>
 

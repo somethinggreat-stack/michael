@@ -125,30 +125,5 @@
         </div>
     </div>
 
-    {{-- ─── Agreement ─── --}}
-    <div class="panel">
-        <div class="panel-head"><div class="panel-title">Service Agreement</div></div>
-        <div class="panel-body">
-            @if($row->agreement_signed_at)
-                <div class="detail-grid">
-                    <div class="detail">
-                        <div class="detail-label">Signed By</div>
-                        <div class="detail-value" style="font-family: Georgia, serif; font-size:19px; font-style:italic;">{{ $row->agreement_signature }}</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">Signed At</div>
-                        <div class="detail-value">{{ $row->agreement_signed_at->format('M j, Y \a\t g:ia') }}</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">Signed From IP</div>
-                        <div class="detail-value mono">{{ $row->agreement_ip ?: '—' }}</div>
-                    </div>
-                </div>
-            @else
-                <p class="muted">This client has not signed the agreement.</p>
-            @endif
-        </div>
-    </div>
-
     @include('admin.partials.status-form', ['action' => route('admin.onboarding.update', $row)])
 @endsection

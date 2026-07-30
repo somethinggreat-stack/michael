@@ -67,14 +67,9 @@ class OnboardingController extends Controller
             'drivers_license'  => array_merge(['required'], self::FILE_RULES),
             'ssn_card'         => array_merge(['nullable'], self::FILE_RULES),
             'proof_of_address' => array_merge(['required'], self::FILE_RULES),
-
-            'agreement_signature' => ['required', 'string', 'max:150'],
-            'agree_terms'         => ['required', 'accepted'],
         ], [
-            'agree_terms.accepted'       => 'You must accept the service agreement to continue.',
-            'agreement_signature.required' => 'Please type your full legal name to sign.',
-            'drivers_license.required'   => 'A photo of your driver\'s license or state ID is required.',
-            'proof_of_address.required'  => 'A proof of address document is required.',
+            'drivers_license.required'  => 'A photo of your driver\'s license or state ID is required.',
+            'proof_of_address.required' => 'A proof of address document is required.',
         ]);
 
         $documents = [];
@@ -118,10 +113,6 @@ class OnboardingController extends Controller
             'credit_monitoring_username'        => $validated['credit_monitoring_username'],
             'credit_monitoring_password'        => $validated['credit_monitoring_password'],
             'credit_monitoring_security_answer' => $validated['credit_monitoring_security_answer'] ?? null,
-
-            'agreement_signature' => $validated['agreement_signature'],
-            'agreement_signed_at' => now(),
-            'agreement_ip'        => $request->ip(),
 
             'status'     => 'new',
             'ip_address' => $request->ip(),

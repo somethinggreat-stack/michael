@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Contact;
-use App\Models\Lead;
 use App\Models\OnboardingSubmission;
 use App\Models\Payment;
 use App\Models\Subscription;
@@ -27,10 +25,6 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'stats' => [
-                'leads_new'        => Lead::where('status', 'new')->count(),
-                'leads_total'      => Lead::count(),
-                'contacts_new'     => Contact::where('status', 'new')->count(),
-                'contacts_total'   => Contact::count(),
                 'onboarding_new'   => OnboardingSubmission::where('status', 'new')->count(),
                 'onboarding_total' => OnboardingSubmission::count(),
                 'clients_active'   => OnboardingSubmission::where('status', 'active')->count(),
@@ -41,69 +35,9 @@ class DashboardController extends Controller
                 'mrr'              => Subscription::where('status', 'active')->sum('recurring_amount'),
             ],
 
-            // One combined, chronological feed of everything that came in.
-            'recentLeads'      => Lead::latest()->limit(8)->get(),
-            'recentContacts'   => Contact::latest()->limit(8)->get(),
             'recentOnboarding' => OnboardingSubmission::latest()->limit(8)->get(),
             'recentPayments'   => Payment::latest()->limit(8)->get(),
         ]);
-    }
-
-    // ───────────────────────── Leads ─────────────────────────
-
-    public function leads(Request $request)
-    {
-        return view('admin.leads', [
-            'rows'     => Lead::search($request->query('q'))
-                ->status($request->query('status'))
-                ->latest()
-                ->paginate(self::PER_PAGE)
-                ->withQueryString(),
-            'statuses' => Lead::STATUSES,
-        ]);
-    }
-
-    public function leadShow(Lead $lead)
-    {
-        return view('admin.lead-show', ['row' => $lead, 'statuses' => Lead::STATUSES]);
-    }
-
-    public function leadUpdate(Request $request, Lead $lead)
-    {
-        $lead->update($this->statusPayload($request, Lead::STATUSES));
-
-        return back()->with('success', 'Lead updated.');
-    }
-
-    // ──────────────────────── Contacts ────────────────────────
-
-    public function contacts(Request $request)
-    {
-        return view('admin.contacts', [
-            'rows'     => Contact::search($request->query('q'))
-                ->status($request->query('status'))
-                ->latest()
-                ->paginate(self::PER_PAGE)
-                ->withQueryString(),
-            'statuses' => Contact::STATUSES,
-        ]);
-    }
-
-    public function contactShow(Contact $contact)
-    {
-        // Opening an unread message marks it read.
-        if ($contact->status === 'new') {
-            $contact->update(['status' => 'read']);
-        }
-
-        return view('admin.contact-show', ['row' => $contact, 'statuses' => Contact::STATUSES]);
-    }
-
-    public function contactUpdate(Request $request, Contact $contact)
-    {
-        $contact->update($this->statusPayload($request, Contact::STATUSES));
-
-        return back()->with('success', 'Message updated.');
     }
 
     // ─────────────────────── Onboarding ───────────────────────
@@ -222,7 +156,8 @@ class DashboardController extends Controller
     // ───────────────────────── Search ─────────────────────────
 
     /**
-     * Cross-table search — one box that finds a person wherever they landed.
+     * Cross-table search — one box that finds a client whether they came in
+     * through onboarding or through a payment.
      */
     public function search(Request $request)
     {
@@ -230,8 +165,6 @@ class DashboardController extends Controller
 
         return view('admin.search', [
             'q'          => $q,
-            'leads'      => $q ? Lead::search($q)->latest()->limit(25)->get() : collect(),
-            'contacts'   => $q ? Contact::search($q)->latest()->limit(25)->get() : collect(),
             'onboarding' => $q ? OnboardingSubmission::search($q)->latest()->limit(25)->get() : collect(),
             'payments'   => $q ? Payment::search($q)->latest()->limit(25)->get() : collect(),
         ]);

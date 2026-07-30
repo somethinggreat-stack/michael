@@ -81,24 +81,6 @@
         }
         .secure-note strong { color: var(--green); }
 
-        .agreement {
-            background: #000; border: 1px solid var(--border-gray); border-radius: 10px;
-            padding: 20px; max-height: 240px; overflow-y: auto;
-            font-size: 13.5px; color: var(--text-gray); line-height: 1.75; margin-bottom: 20px;
-        }
-        .agreement h4 { color: var(--text-white); font-size: 14px; margin: 16px 0 6px; }
-        .agreement h4:first-child { margin-top: 0; }
-
-        .check { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 18px; }
-        .check input { width: 18px; height: 18px; accent-color: var(--accent-yellow); margin-top: 2px; flex-shrink: 0; }
-        .check label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--text-white); line-height: 1.55; }
-        .check label a { color: var(--accent-yellow); }
-
-        .sign-input {
-            font-family: Georgia, 'Times New Roman', serif !important;
-            font-style: italic; font-size: 22px !important; letter-spacing: 0.5px;
-        }
-
         button[type=submit] {
             width: 100%; padding: 17px; background: var(--accent-yellow); color: #000;
             border: 0; border-radius: 10px; font-family: inherit; font-size: 15px;
@@ -302,63 +284,7 @@
             </div>
         </div>
 
-        {{-- ── Agreement ── --}}
         <div class="card">
-            <div class="card-title">Step 5 — Service Agreement</div>
-            <div class="card-hint">Please read this in full before signing.</div>
-
-            <div class="agreement">
-                <h4>1. Services</h4>
-                Genius Credit Boutique ("GCB") will review your credit reports from Experian, Equifax and
-                TransUnion and, where items appear inaccurate, incomplete or unverifiable, prepare and submit
-                disputes on your behalf under the Fair Credit Reporting Act.
-
-                <h4>2. No Guarantee of Results</h4>
-                Credit reporting outcomes are determined by the bureaus and your creditors, not by GCB. No
-                specific score increase, deletion or timeframe is promised or implied. Any example results shown
-                are illustrative and are not a prediction of your outcome.
-
-                <h4>3. Your Right to Do This Yourself</h4>
-                You have the right to dispute inaccurate information yourself, directly with the credit bureaus,
-                at no cost. You are also entitled to a free copy of your credit report from each bureau every
-                twelve months. You are engaging GCB for convenience and expertise, not because our involvement
-                is required.
-
-                <h4>4. Your Right to Cancel</h4>
-                You may cancel this agreement without penalty or obligation within three (3) business days of
-                signing it. To cancel, notify us in writing at the address or email shown on our website.
-
-                <h4>5. Fees</h4>
-                Fees are charged only for work performed, in accordance with the plan you selected. Recurring
-                plans continue monthly until you cancel. Setup fees are charged once, at the start of service.
-
-                <h4>6. Your Information</h4>
-                You confirm that the information you provide is accurate and belongs to you. Your Social
-                Security number and credit monitoring login are encrypted and used solely to obtain your credit
-                reports and pursue disputes on your behalf. We do not sell your information.
-
-                <h4>7. Accurate Information</h4>
-                GCB will not dispute information that you have confirmed to be accurate and complete, and will
-                not advise you to make any statement to a credit bureau that is untrue or misleading.
-            </div>
-
-            <div class="check">
-                <input type="checkbox" id="agree_terms" name="agree_terms" value="1" required @checked(old('agree_terms'))>
-                <label for="agree_terms">
-                    I have read and agree to the service agreement above. I confirm the information I have
-                    provided is my own and is accurate.
-                </label>
-            </div>
-            @error('agree_terms')<div class="err" style="margin-bottom:14px">{{ $message }}</div>@enderror
-
-            <div class="field">
-                <label for="agreement_signature">Type Your Full Legal Name To Sign <span class="req">*</span></label>
-                <input type="text" id="agreement_signature" name="agreement_signature" class="sign-input"
-                       value="{{ old('agreement_signature') }}" placeholder="Your full name" required>
-                <div class="help">Signed {{ now()->format('F j, Y') }} · this counts as your electronic signature.</div>
-                @error('agreement_signature')<div class="err">{{ $message }}</div>@enderror
-            </div>
-
             <button type="submit" id="submitBtn">Submit My Onboarding</button>
         </div>
     </form>

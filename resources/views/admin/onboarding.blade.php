@@ -13,7 +13,7 @@
                 <thead>
                     <tr>
                         <th>Reference</th><th>Client</th><th>Contact</th>
-                        <th>Monitoring</th><th>Documents</th><th>Signed</th><th>Status</th><th>Received</th>
+                        <th>Monitoring</th><th>Documents</th><th>Status</th><th>Received</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -33,18 +33,11 @@
                         <td>
                             <span class="badge {{ $docCount === 3 ? 'badge-good' : 'badge-new' }}">{{ $docCount }} / 3</span>
                         </td>
-                        <td>
-                            @if($row->agreement_signed_at)
-                                <span class="badge badge-good">Signed</span>
-                            @else
-                                <span class="badge badge-bad">No</span>
-                            @endif
-                        </td>
                         <td>@include('admin.partials.badge', ['status' => $row->status])</td>
                         <td class="muted nowrap">{{ $row->created_at->format('M j, Y') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="empty">No client files match this filter.</td></tr>
+                    <tr><td colspan="7" class="empty">No client files match this filter.</td></tr>
                 @endforelse
                 </tbody>
             </table>

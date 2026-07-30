@@ -230,20 +230,8 @@
             <span>Overview</span>
         </a>
 
-        <div class="nav-section">Pipeline</div>
-        @php
-            $newLeads      = \App\Models\Lead::where('status','new')->count();
-            $newContacts   = \App\Models\Contact::where('status','new')->count();
-            $newOnboarding = \App\Models\OnboardingSubmission::where('status','new')->count();
-        @endphp
-        <a href="{{ route('admin.leads') }}" class="nav-item {{ request()->routeIs('admin.leads*') ? 'active' : '' }}">
-            <span>Leads</span>
-            @if($newLeads)<span class="nav-count">{{ $newLeads }}</span>@endif
-        </a>
-        <a href="{{ route('admin.contacts') }}" class="nav-item {{ request()->routeIs('admin.contacts*') ? 'active' : '' }}">
-            <span>Messages</span>
-            @if($newContacts)<span class="nav-count">{{ $newContacts }}</span>@endif
-        </a>
+        <div class="nav-section">Clients</div>
+        @php $newOnboarding = \App\Models\OnboardingSubmission::where('status','new')->count(); @endphp
         <a href="{{ route('admin.onboarding') }}" class="nav-item {{ request()->routeIs('admin.onboarding*') ? 'active' : '' }}">
             <span>Client Files</span>
             @if($newOnboarding)<span class="nav-count">{{ $newOnboarding }}</span>@endif
