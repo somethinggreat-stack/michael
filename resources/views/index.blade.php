@@ -2018,7 +2018,9 @@
 /* section */
 .hero.hero--split{
   min-height: 85vh;
-  padding: 96px 24px;
+  /* Side padding scales with the viewport so the copy never runs up against
+     the edge on a wide screen. */
+  padding: 110px clamp(24px, 6vw, 96px);
   text-align: left;
   border-bottom: 2px solid var(--accent-yellow);
   background:
@@ -2028,11 +2030,11 @@
 
 /* grid */
 .hero__layout{
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0,1fr) 360px; /* stable video column */
-  gap: 56px;
+  gap: clamp(48px, 6vw, 96px);
   align-items: center;
 }
 
@@ -2047,28 +2049,31 @@
   letter-spacing: .08em;
   text-transform: uppercase;
   color: rgba(255,255,255,.86);
-  margin-bottom: 14px;
+  margin-bottom: 26px;
 }
 .hero__copy h1{
-  margin: 0 0 14px;
-  line-height: 1.05;
+  margin: 0 0 22px;
+  line-height: 1.06;
   font-size: clamp(34px, 4vw, 56px);
+  letter-spacing: -1.2px;
 }
 .hero-subtitle{
-  margin: 0 0 12px;
-  font-size: 18px;
-  color: rgba(255,255,255,.88);
+  margin: 0 0 18px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.9);
 }
 .hero-text{
-  margin: 0 0 22px;
-  max-width: 62ch;
-  color: rgba(255,255,255,.78);
+  margin: 0 0 38px;
+  max-width: 54ch;
+  line-height: 1.7;
+  color: rgba(255,255,255,.75);
 }
 
 /* buttons row */
 .hero .cta{
   display:flex;
-  gap: 14px;
+  gap: 16px;
   align-items:center;
   flex-wrap: wrap;
 }
