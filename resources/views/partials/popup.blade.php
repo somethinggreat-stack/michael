@@ -38,6 +38,13 @@
         display: flex; align-items: center; justify-content: center; padding: 20px;
         opacity: 0; transition: opacity .28s ease;
     }
+
+    /* MUST stay. `display: flex` above beats the browser's [hidden] rule, so
+       without this the overlay is always laid out full-screen at z-index 99999
+       and, though invisible, swallows every click on the page. Higher
+       specificity than the rule above, so it wins. */
+    .gcb-popup-overlay[hidden] { display: none; }
+
     .gcb-popup-overlay.gcb-show { opacity: 1; }
     .gcb-popup {
         position: relative; width: 100%; max-width: 430px;
