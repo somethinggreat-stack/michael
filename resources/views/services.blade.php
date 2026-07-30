@@ -668,6 +668,10 @@
             border-radius: 16px;
             padding: 28px;
             transition: all 0.3s ease;
+            /* Column so the buy button can be pushed to the bottom and the
+               three cards line up despite different description lengths. */
+            display: flex;
+            flex-direction: column;
         }
 
         .addon-item:hover {
@@ -693,6 +697,30 @@
             font-size: 14px;
             color: var(--text-gray);
             line-height: 1.7;
+        }
+
+        .addon-button {
+            display: block;
+            margin-top: auto;
+            padding: 13px 20px;
+            background: transparent;
+            border: 2px solid var(--accent-yellow);
+            border-radius: 8px;
+            color: var(--accent-yellow);
+            font-size: 14px;
+            font-weight: 800;
+            text-align: center;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            transition: all 0.25s ease;
+        }
+
+        .addon-button:hover {
+            background: var(--accent-yellow);
+            color: var(--primary-black);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(255, 235, 59, 0.3);
         }
 
         .standalone-offer {
@@ -2012,7 +2040,7 @@
                     <span class="service-icon">🎯</span>
                     <h3>THE TESTER</h3>
                     <div class="service-subtitle">Proof-of-Process</div>
-                    <div class="service-price">$225 One-Time</div>
+                    <div class="service-price">$229 One-Time</div>
                     
                     <p class="service-who-for">
                         <strong>Who this is for:</strong> Cautious, Skeptical, or First-Time-Clients who want to see the process work before committing to the Long Term.
@@ -2159,18 +2187,21 @@
                         <h4>Bankruptcy Add-On Dispute</h4>
                         <div class="addon-price">$115 / round</div>
                         <p class="addon-description">Targeted disputes for bankruptcy-related items requiring specialized handling.</p>
+                        <a href="{{ route('checkout.show', 'addon-bankruptcy') }}" class="addon-button">Add This — $115</a>
                     </div>
 
                     <div class="addon-item">
                         <h4>Repossession Add-On Dispute</h4>
                         <div class="addon-price">$85 / round</div>
                         <p class="addon-description">Focused disputes for repossession entries on your credit report.</p>
+                        <a href="{{ route('checkout.show', 'addon-repossession') }}" class="addon-button">Add This — $85</a>
                     </div>
 
                     <div class="addon-item">
                         <h4>1-Day RUSH Processing</h4>
                         <div class="addon-price">$79 (one-time)</div>
                         <p class="addon-description">Moves file to the front of the processing queue for immediate action.</p>
+                        <a href="{{ route('checkout.show', 'addon-rush') }}" class="addon-button">Add This — $79</a>
                     </div>
                 </div>
             </div>

@@ -26,7 +26,7 @@ class CheckoutController extends Controller
      */
     public const PLANS = [
         'tester' => [
-            'amount'    => '225.00',
+            'amount'    => '229.00',
             'recurring' => null,
             'label'     => 'The Tester',
             'tagline'   => 'Proof-of-process — one round, one bureau set.',
