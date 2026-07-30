@@ -12,6 +12,9 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // Authorize.Net posts here server-to-server and has no session, so it
+        // cannot present a CSRF token. Authenticity is proven instead by the
+        // X-ANET-Signature HMAC, which the controller verifies on every call.
+        'authorize-net/webhook',
     ];
 }

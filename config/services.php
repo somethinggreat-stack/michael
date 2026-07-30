@@ -31,4 +31,26 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Authorize.Net
+    |--------------------------------------------------------------------------
+    |
+    | Production only — there is no sandbox path in this build. Read through
+    | config() rather than env() directly so the values survive
+    | `php artisan config:cache`, where env() returns null.
+    |
+    */
+    'authorize_net' => [
+        'environment'               => env('AUTHORIZE_NET_ENV', 'production'),
+        'api_login_id'              => env('AUTHORIZE_NET_API_LOGIN_ID'),
+        'transaction_key'           => env('AUTHORIZE_NET_TRANSACTION_KEY'),
+        'client_key'                => env('AUTHORIZE_NET_PUBLIC_CLIENT_KEY'),
+        'signature_key'             => env('AUTHORIZE_NET_SIGNATURE_KEY'),
+        'webhook_enforce_signature' => filter_var(
+            env('AUTHORIZE_NET_WEBHOOK_ENFORCE_SIGNATURE', true),
+            FILTER_VALIDATE_BOOLEAN
+        ),
+    ],
+
 ];

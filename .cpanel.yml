@@ -54,10 +54,18 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH/bootstrap/cache
     - /bin/chmod -R 755 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache
 
+    # storage/.htaccess is the second lock on client ID documents. Copy it on
+    # every deploy so it can never go missing.
+    - /bin/cp storage/.htaccess $DEPLOYPATH/storage/.htaccess
+
     # ---- Dependencies ------------------------------------------------------
     # vendor/ is gitignored, so it persists between deploys; this only has
     # work to do when composer.lock changed.
     - cd $DEPLOYPATH && $COMPOSER install --no-dev --optimize-autoloader --no-interaction 2>&1 || true
+
+    # ---- Database schema ---------------------------------------------------
+    # Additive only — these migrations create new tables and never drop data.
+    - cd $DEPLOYPATH && $PHP artisan migrate --force 2>&1 || true
 
     # ---- Clear stale caches so new views/config take effect ----------------
     - cd $DEPLOYPATH && $PHP artisan config:clear 2>&1 || true

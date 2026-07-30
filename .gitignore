@@ -8,6 +8,12 @@ auth.json
 /vendor
 /node_modules
 
+# --- Client PII: never commit, this repo is public ---
+# storage/app/.gitignore already ignores everything here, but uploaded
+# driver's licenses and Social Security cards land in this directory, so the
+# rule is repeated explicitly rather than relying on a nested file.
+/storage/app/onboarding-documents
+
 # --- Server / runtime artifacts ---
 error_log
 /storage/*.key

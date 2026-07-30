@@ -1,0 +1,22 @@
+# ============================================================================
+#  Deny all direct web access to storage/.
+#
+#  The application lives inside the web root on this host, which means
+#  storage/app/onboarding-documents holds client driver's licenses, Social
+#  Security cards and proof-of-address documents underneath the document root.
+#
+#  The root .htaccess already 403s /storage. This file is the second lock: if
+#  the root file is ever overwritten by a bad deploy or a File Manager edit,
+#  these documents must still not be downloadable.
+#
+#  Documents are served only through the authenticated admin route, which
+#  reads them off disk with PHP.
+# ============================================================================
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
