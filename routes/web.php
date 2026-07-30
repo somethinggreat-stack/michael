@@ -126,11 +126,15 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
         Route::get('/',       [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/search', [DashboardController::class, 'search'])->name('search');
 
-        // ── Leads: two capture points, one table ──
+        // ── Leads: three capture points, one table ──
         Route::get('/contact-leads',  [DashboardController::class, 'contactLeads'])->name('contact-leads');
         Route::get('/popup-leads',    [DashboardController::class, 'popupLeads'])->name('popup-leads');
+        Route::get('/download-leads', [DashboardController::class, 'downloadLeads'])->name('download-leads');
         Route::get('/leads/{lead}',   [DashboardController::class, 'leadShow'])->name('leads.show');
         Route::patch('/leads/{lead}', [DashboardController::class, 'leadUpdate'])->name('leads.update');
+
+        // ── Paying credit repair clients, one row per person ──
+        Route::get('/credit-clients', [DashboardController::class, 'creditClients'])->name('credit-clients');
 
         // ── Client files ──
         Route::get('/client-files',                [DashboardController::class, 'onboarding'])->name('onboarding');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessOnboardingSubmission;
 use App\Models\Lead;
@@ -30,7 +31,12 @@ class DashboardController extends Controller
             'stats' => [
                 'contact_leads_new' => Lead::source(Lead::SOURCE_CONTACT)->where('status', 'new')->count(),
                 'popup_leads_new'   => Lead::source(Lead::SOURCE_POPUP)->where('status', 'new')->count(),
+                'leads_new'         => Lead::where('status', 'new')->count(),
                 'leads_total'       => Lead::count(),
+                'credit_clients'    => Payment::approved()
+                    ->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS)
+                    ->distinct('email')->count('email'),
+                'reviews_new'       => ReportReview::where('status', 'new')->count(),
                 'onboarding_new'   => OnboardingSubmission::where('status', 'new')->count(),
                 'onboarding_total' => OnboardingSubmission::count(),
                 'clients_active'   => OnboardingSubmission::where('status', 'active')->count(),
@@ -47,6 +53,63 @@ class DashboardController extends Controller
         ]);
     }
 
+    // ─────────────────── Credit repair clients ───────────────────
+
+    /**
+     * Everyone who has actually paid for a credit repair program, one row per
+     * person rather than one per transaction. Answers "who are my clients"
+     * instead of "what payments came in", and shows at a glance whether each
+     * one has completed onboarding and whether they are on a monthly plan.
+     */
+    public function creditClients(Request $request)
+    {
+        $q = trim((string) $request->query('q'));
+
+        $rows = Payment::approved()
+            ->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS)
+            ->when($q, fn ($query) => $query->search($q))
+            ->selectRaw('
+                email,
+                MAX(first_name) as first_name,
+                MAX(last_name)  as last_name,
+                MAX(phone)      as phone,
+                SUM(amount)     as total_paid,
+                COUNT(*)        as payment_count,
+                MIN(created_at) as first_paid_at,
+                MAX(created_at) as last_paid_at
+            ')
+            ->groupBy('email')
+            ->orderByRaw('MAX(created_at) DESC')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // One extra query each rather than N per row.
+        $emails = $rows->pluck('email')->all();
+
+        $onboarded = OnboardingSubmission::whereIn('email', $emails)
+            ->get(['email', 'id', 'status'])->keyBy('email');
+
+        $subscribed = Subscription::whereIn('email', $emails)
+            ->whereIn('status', ['active', 'pending'])
+            ->get(['email', 'id', 'status', 'recurring_amount', 'next_billing_date'])
+            ->keyBy('email');
+
+        $plansByEmail = Payment::approved()
+            ->whereIn('email', $emails)
+            ->whereIn('plan_key', CheckoutController::CREDIT_REPAIR_PLANS)
+            ->get(['email', 'plan_label'])
+            ->groupBy('email')
+            ->map(fn ($g) => $g->pluck('plan_label')->unique()->values()->all());
+
+        return view('admin.credit-clients', [
+            'rows'         => $rows,
+            'onboarded'    => $onboarded,
+            'subscribed'   => $subscribed,
+            'plansByEmail' => $plansByEmail,
+            'q'            => $q,
+        ]);
+    }
+
     // ───────────────────────── Leads ─────────────────────────
 
     public function contactLeads(Request $request)
@@ -57,6 +120,11 @@ class DashboardController extends Controller
     public function popupLeads(Request $request)
     {
         return $this->leadIndex($request, Lead::SOURCE_POPUP, 'Popup Leads');
+    }
+
+    public function downloadLeads(Request $request)
+    {
+        return $this->leadIndex($request, Lead::SOURCE_DOWNLOAD, 'Free Download Leads');
     }
 
     private function leadIndex(Request $request, string $source, string $heading)

@@ -120,6 +120,17 @@ class CheckoutController extends Controller
         ],
     ];
 
+    /**
+     * Everything except the business service. Drives the Credit Repair Clients
+     * screen and the post-payment redirect, so the two can never disagree.
+     */
+    public const BUSINESS_PLANS = ['business-credit'];
+
+    public const CREDIT_REPAIR_PLANS = [
+        'tester', 'chopper', 'blitz', 'bankruptcy-rebuilder', 'file-setup',
+        'addon-bankruptcy', 'addon-repossession', 'addon-rush',
+    ];
+
     public function show(string $plan = 'tester')
     {
         abort_unless(isset(self::PLANS[$plan]), 404);
@@ -322,9 +333,7 @@ class CheckoutController extends Controller
      */
     private function onboardingRouteFor(string $planKey): string
     {
-        $businessPlans = ['business-credit'];
-
-        return in_array($planKey, $businessPlans, true)
+        return in_array($planKey, self::BUSINESS_PLANS, true)
             ? route('business-onboarding.show')
             : route('onboarding.show');
     }
