@@ -37,8 +37,15 @@ class Lead extends Model
 
     public const STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost'];
 
-    public const SOURCE_CONTACT = 'contact_form';
-    public const SOURCE_POPUP   = 'popup';
+    public const SOURCE_CONTACT  = 'contact_form';
+    public const SOURCE_POPUP    = 'popup';
+    public const SOURCE_DOWNLOAD = 'free_download';
+
+    public const SOURCE_LABELS = [
+        self::SOURCE_CONTACT  => 'Contact page',
+        self::SOURCE_POPUP    => 'Popup',
+        self::SOURCE_DOWNLOAD => 'Free downloads',
+    ];
 
     /**
      * Monitoring agencies, keyed by the id DisputeFox expects in

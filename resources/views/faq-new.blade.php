@@ -1225,9 +1225,9 @@
       <h3 style="font-size:18px; font-weight:700; color:#FFD600; margin-bottom:15px;">Quick Links</h3>
       <ul style="list-style:none; padding:0; line-height:2;">
         <li><a href="/" style="color:#ccc; text-decoration:none;">Home</a></li>
-        <li><a href="team.html" style="color:#ccc; text-decoration:none;">About Us</a></li>
-        <li><a href="services.html" style="color:#ccc; text-decoration:none;">Services</a></li>
-        <li><a href="contact.html" style="color:#ccc; text-decoration:none;">Contact</a></li>
+        <li><a href="{{ route('team') }}" style="color:#ccc; text-decoration:none;">About Us</a></li>
+        <li><a href="{{ route('services') }}" style="color:#ccc; text-decoration:none;">Services</a></li>
+        <li><a href="{{ route('contact') }}" style="color:#ccc; text-decoration:none;">Contact</a></li>
       </ul>
     </div>
 

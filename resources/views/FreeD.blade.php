@@ -777,7 +777,8 @@
         <p>Enter your information below and we'll open WhatsApp with your request prefilled so you can send it instantly.</p>
       </div>
 
-      <form class="optin-form" action="#" method="POST" novalidate>
+      <form class="optin-form" action="{{ route('lead.free-download') }}" method="POST" novalidate>
+        @csrf
         <div class="form-group">
           <label for="firstName">First Name *</label>
           <input type="text" id="firstName" name="firstName" required />
@@ -958,6 +959,22 @@
 📅 ${now.toLocaleDateString()} ${now.toLocaleTimeString()}
 
 ✅ User agreed to receive communications`;
+
+        // Capture the lead in our dashboard first. WhatsApp still opens either
+        // way — a CRM hiccup must never cost the visitor their download.
+        const payload = new FormData();
+        payload.append('_token', @json(csrf_token()));
+        payload.append('first_name', firstName);
+        payload.append('last_name', lastName);
+        payload.append('email', email);
+        payload.append('phone', phone);
+        payload.append('credit_goal', goalText);
+
+        fetch(@json(route('lead.free-download')), {
+          method: 'POST',
+          body: payload,
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        }).catch(function () { /* keep going regardless */ });
 
         const waNumber = '17189267806';
         const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;

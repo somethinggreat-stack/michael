@@ -7,6 +7,7 @@ use App\Http\Controllers\BusinessOnboardingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\ReportReviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,6 +58,7 @@ Route::get('/vlog', function () {
 
 Route::post('/free-consultation', [LeadController::class, 'consultation'])->name('lead.consultation');
 Route::post('/popup-lead',        [LeadController::class, 'popup'])->name('lead.popup');
+Route::post('/free-download',     [LeadController::class, 'freeDownload'])->name('lead.free-download');
 
 /*
 |--------------------------------------------------------------------------
@@ -74,6 +76,19 @@ Route::get('/onboarding/thank-you', [OnboardingController::class, 'thanks'])->na
 Route::get('/business-onboarding',           [BusinessOnboardingController::class, 'show'])->name('business-onboarding.show');
 Route::post('/business-onboarding',          [BusinessOnboardingController::class, 'submit'])->name('business-onboarding.submit');
 Route::get('/business-onboarding/thank-you', [BusinessOnboardingController::class, 'thanks'])->name('business-onboarding.thanks');
+
+/*
+|--------------------------------------------------------------------------
+| Credit report review — the quote-after-review programs
+|--------------------------------------------------------------------------
+| All-Out Blitz, The Tsunami and Debt Negotiation are quoted after a human
+| reads the client's report, so those CTAs collect the report instead of
+| taking a payment.
+*/
+
+Route::get('/credit-report-review/thank-you', [ReportReviewController::class, 'thanks'])->name('report-review.thanks');
+Route::post('/credit-report-review',          [ReportReviewController::class, 'submit'])->name('report-review.submit');
+Route::get('/credit-report-review/{plan?}',   [ReportReviewController::class, 'show'])->name('report-review.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -123,6 +138,13 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
         Route::patch('/client-files/{onboarding}', [DashboardController::class, 'onboardingUpdate'])->name('onboarding.update');
         Route::get('/client-files/{onboarding}/document/{field}', [DashboardController::class, 'onboardingDocument'])
             ->name('onboarding.document');
+
+        // ── Report reviews ──
+        Route::get('/report-reviews',            [DashboardController::class, 'reportReviews'])->name('report-reviews');
+        Route::get('/report-reviews/{review}',   [DashboardController::class, 'reportReviewShow'])->name('report-reviews.show');
+        Route::patch('/report-reviews/{review}', [DashboardController::class, 'reportReviewUpdate'])->name('report-reviews.update');
+        Route::get('/report-reviews/{review}/download', [DashboardController::class, 'reportReviewDownload'])
+            ->name('report-reviews.download');
 
         // ── Business files ──
         Route::get('/business-files',              [DashboardController::class, 'businessFiles'])->name('business-files');

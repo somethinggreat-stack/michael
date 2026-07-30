@@ -1312,6 +1312,14 @@
             border-left: 4px solid var(--accent-yellow);
             border-radius: 8px;
             display: inline-block;
+            /* It is an <a> now — it always looked like a button but was a div. */
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .hero-emphasis:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(255, 204, 0, .3);
         }
 
         .hero-video {
@@ -1966,9 +1974,9 @@
                     <span style="color: var(--accent-yellow); font-weight:600;">then</span> scale your success.
                 </p>
 
-                <div class="hero-emphasis">
+                <a href="{{ route('checkout.show', 'tester') }}" class="hero-emphasis">
                     START WITH OUR $229 PROOF-BASED TESTER PROGRAM
-                </div>
+                </a>
             </div>
 
             <!-- RIGHT: Video -->
@@ -2093,7 +2101,7 @@
                         This program is not for everyone —
                     </p>
                     
-                    <a href="{{ route('contact') }}" class="service-button">UPLOAD YOUR CREDIT REPORT FOR BLITZ REVIEW NOW!!!</a>
+                    <a href="{{ route('report-review.show', 'blitz') }}" class="service-button">UPLOAD YOUR CREDIT REPORT FOR BLITZ REVIEW NOW!!!</a>
                 </div>
 
                 <!-- TSUNAMI -->
@@ -2112,7 +2120,7 @@
                         Highly-complex, Non-standard Credit profiles requiring advanced Processing.
                     </p>
                     
-                    <a href="{{ route('contact') }}" class="service-button" style="margin-top: auto;">UPLOAD YOUR CREDIT REPORT FOR TSUNAMI REVIEW</a>
+                    <a href="{{ route('report-review.show', 'tsunami') }}" class="service-button" style="margin-top: auto;">UPLOAD YOUR CREDIT REPORT FOR TSUNAMI REVIEW</a>
                 </div>
             </div>
 
@@ -2138,7 +2146,7 @@
                     <p>
                         Clients only pay based on the amount successfully reduced. All settlements require client approval.
                     </p>
-                    <a href="{{ route('contact') }}" class="service-button" style="margin-top: 20px;">UPLOAD YOUR CREDIT REPORT FOR REVIEW</a>
+                    <a href="{{ route('report-review.show', 'debt-negotiation') }}" class="service-button" style="margin-top: 20px;">UPLOAD YOUR CREDIT REPORT FOR REVIEW</a>
                 </div>
             </div>
 

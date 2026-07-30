@@ -7,6 +7,7 @@ use App\Models\BusinessOnboardingSubmission;
 use App\Models\Lead;
 use App\Models\OnboardingSubmission;
 use App\Models\Payment;
+use App\Models\ReportReview;
 use App\Models\Subscription;
 use App\Models\WebhookEvent;
 use Illuminate\Http\Request;
@@ -137,6 +138,42 @@ class DashboardController extends Controller
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
         return response()->file(Storage::disk('local')->path($path));
+    }
+
+    // ─────────────────── Report reviews ───────────────────
+
+    public function reportReviews(Request $request)
+    {
+        return view('admin.report-reviews', [
+            'rows' => ReportReview::search($request->query('q'))
+                ->status($request->query('status'))
+                ->latest()
+                ->paginate(self::PER_PAGE)
+                ->withQueryString(),
+            'statuses' => ReportReview::STATUSES,
+        ]);
+    }
+
+    public function reportReviewShow(ReportReview $review)
+    {
+        return view('admin.report-review-show', [
+            'row'      => $review,
+            'statuses' => ReportReview::STATUSES,
+        ]);
+    }
+
+    public function reportReviewUpdate(Request $request, ReportReview $review)
+    {
+        $review->update($this->statusPayload($request, ReportReview::STATUSES));
+
+        return back()->with('success', 'Review request updated.');
+    }
+
+    public function reportReviewDownload(ReportReview $review)
+    {
+        abort_unless($review->report_path && Storage::disk('local')->exists($review->report_path), 404);
+
+        return response()->file(Storage::disk('local')->path($review->report_path));
     }
 
     // ─────────────────── Business onboarding ───────────────────

@@ -99,4 +99,35 @@ class LeadController extends Controller
             'message' => 'Thanks! We\'ll reach out shortly.',
         ]);
     }
+
+    /**
+     * Free Downloads opt-in. The page still opens WhatsApp with the request
+     * prefilled — that is the existing behaviour and clients expect it — but
+     * the lead is captured here first so it also reaches the dashboard.
+     */
+    public function freeDownload(Request $request)
+    {
+        $validated = $request->validate([
+            'first_name'  => ['required', 'string', 'max:100'],
+            'last_name'   => ['nullable', 'string', 'max:100'],
+            'email'       => ['required', 'email', 'max:150'],
+            'phone'       => ['nullable', 'string', 'max:40'],
+            'credit_goal' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $lead = Lead::create([
+            'source'           => Lead::SOURCE_DOWNLOAD,
+            'first_name'       => $validated['first_name'],
+            'last_name'        => $validated['last_name'] ?? null,
+            'email'            => $validated['email'],
+            'phone'            => $validated['phone'] ?? null,
+            'service_interest' => $validated['credit_goal'] ?? null,
+            'source_page'      => '/FreeDownloads',
+            'status'           => 'new',
+            'ip_address'       => $request->ip(),
+            'user_agent'       => Str::limit((string) $request->userAgent(), 500, ''),
+        ]);
+
+        return response()->json(['ok' => true, 'id' => $lead->id]);
+    }
 }

@@ -255,6 +255,11 @@
             <span>Business Files</span>
             @if($newBusiness)<span class="nav-count">{{ $newBusiness }}</span>@endif
         </a>
+        @php $newReviews = \App\Models\ReportReview::where('status','new')->count(); @endphp
+        <a href="{{ route('admin.report-reviews') }}" class="nav-item {{ request()->routeIs('admin.report-reviews*') ? 'active' : '' }}">
+            <span>Report Reviews</span>
+            @if($newReviews)<span class="nav-count">{{ $newReviews }}</span>@endif
+        </a>
 
         <div class="nav-section">Billing</div>
         <a href="{{ route('admin.payments') }}" class="nav-item {{ request()->routeIs('admin.payments*') ? 'active' : '' }}">
