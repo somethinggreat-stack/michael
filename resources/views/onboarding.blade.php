@@ -309,6 +309,8 @@
             </div>
         </div>
 
+        @include('partials.spam-fields')
+
         <div class="card">
             <button type="submit" id="submitBtn">Submit My Onboarding</button>
         </div>

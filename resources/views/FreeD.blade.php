@@ -819,6 +819,8 @@
           </label>
         </div>
 
+        @include('partials.spam-fields')
+
         <button type="submit" class="submit-button">Get My FREE Resources Now</button>
       </form>
     </div>
@@ -962,8 +964,8 @@
 
         // Capture the lead in our dashboard first. WhatsApp still opens either
         // way — a CRM hiccup must never cost the visitor their download.
-        const payload = new FormData();
-        payload.append('_token', @json(csrf_token()));
+        // From the form, so the honeypot and signed timestamp are included.
+        const payload = new FormData(form);
         payload.append('first_name', firstName);
         payload.append('last_name', lastName);
         payload.append('email', email);

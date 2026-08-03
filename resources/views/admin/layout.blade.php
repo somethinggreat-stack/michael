@@ -390,6 +390,10 @@
         </a>
 
         <div class="nav-section">Site</div>
+        <a href="{{ route('admin.diagnostics') }}" class="nav-item {{ request()->routeIs('admin.diagnostics') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span class="label">System Check</span>
+        </a>
         <a href="{{ url('/') }}" target="_blank" rel="noopener" class="nav-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18"/></svg>
             <span class="label">View Website</span>

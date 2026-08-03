@@ -56,9 +56,9 @@ Route::get('/vlog', function () {
 | DisputeFox. The popup is ours alone and does not touch the CRM.
 */
 
-Route::post('/free-consultation', [LeadController::class, 'consultation'])->name('lead.consultation');
-Route::post('/popup-lead',        [LeadController::class, 'popup'])->name('lead.popup');
-Route::post('/free-download',     [LeadController::class, 'freeDownload'])->name('lead.free-download');
+Route::post('/free-consultation', [LeadController::class, 'consultation'])->middleware('spam')->name('lead.consultation');
+Route::post('/popup-lead',        [LeadController::class, 'popup'])->middleware('spam')->name('lead.popup');
+Route::post('/free-download',     [LeadController::class, 'freeDownload'])->middleware('spam')->name('lead.free-download');
 
 /*
 |--------------------------------------------------------------------------
@@ -68,13 +68,13 @@ Route::post('/free-download',     [LeadController::class, 'freeDownload'])->name
 
 // Credit repair intake — SSN, photo ID, credit monitoring login.
 Route::get('/onboarding',           [OnboardingController::class, 'show'])->name('onboarding.show');
-Route::post('/onboarding',          [OnboardingController::class, 'submit'])->name('onboarding.submit');
+Route::post('/onboarding',          [OnboardingController::class, 'submit'])->middleware('spam')->name('onboarding.submit');
 Route::get('/onboarding/thank-you', [OnboardingController::class, 'thanks'])->name('onboarding.thanks');
 
 // Business intake — EIN, entity details, formation documents. Different
 // service, different questions, so it is a separate form and table.
 Route::get('/business-onboarding',           [BusinessOnboardingController::class, 'show'])->name('business-onboarding.show');
-Route::post('/business-onboarding',          [BusinessOnboardingController::class, 'submit'])->name('business-onboarding.submit');
+Route::post('/business-onboarding',          [BusinessOnboardingController::class, 'submit'])->middleware('spam')->name('business-onboarding.submit');
 Route::get('/business-onboarding/thank-you', [BusinessOnboardingController::class, 'thanks'])->name('business-onboarding.thanks');
 
 /*
@@ -87,7 +87,7 @@ Route::get('/business-onboarding/thank-you', [BusinessOnboardingController::clas
 */
 
 Route::get('/credit-report-review/thank-you', [ReportReviewController::class, 'thanks'])->name('report-review.thanks');
-Route::post('/credit-report-review',          [ReportReviewController::class, 'submit'])->name('report-review.submit');
+Route::post('/credit-report-review',          [ReportReviewController::class, 'submit'])->middleware('spam')->name('report-review.submit');
 Route::get('/credit-report-review/{plan?}',   [ReportReviewController::class, 'show'])->name('report-review.show');
 
 /*
@@ -125,6 +125,7 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
 
         Route::get('/',       [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/search', [DashboardController::class, 'search'])->name('search');
+        Route::get('/system-check', [\App\Http\Controllers\Admin\DiagnosticsController::class, 'index'])->name('diagnostics');
 
         // ── Leads: three capture points, one table ──
         Route::get('/contact-leads',  [DashboardController::class, 'contactLeads'])->name('contact-leads');

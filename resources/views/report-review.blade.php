@@ -161,6 +161,8 @@
                 <textarea id="message" name="message" placeholder="Collections, charge-offs, a deadline you're working toward…">{{ old('message') }}</textarea>
             </div>
 
+            @include('partials.spam-fields')
+
             <button type="submit" id="submitBtn">Send My Report For Review</button>
         </div>
     </form>

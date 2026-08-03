@@ -1045,6 +1045,8 @@
                 </label>
                 @error('sms_consent')<span class="field-err" style="display:block; text-align:center;">{{ $message }}</span>@enderror
 
+                @include('partials.spam-fields')
+
                 <div class="form-submit">
                     <button type="submit" class="submit-button" id="consultBtn">Yes! Please Help Me</button>
                 </div>

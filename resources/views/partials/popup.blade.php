@@ -16,6 +16,7 @@
                 <input type="text" name="first_name" id="gcbFirstName" placeholder="First name" required>
                 <input type="email" name="email" id="gcbEmail" placeholder="Email address" required>
                 <input type="tel" name="phone" id="gcbPhone" placeholder="Phone (optional)">
+                @include('partials.spam-fields')
                 <button type="submit" id="gcbPopupSubmit">Get My Free Analysis</button>
                 <div class="gcb-popup-err" id="gcbPopupErr"></div>
             </form>
@@ -172,11 +173,11 @@
         submit.textContent = 'Sending…';
 
         var params = new URLSearchParams(window.location.search);
-        var payload = new FormData();
+
+        // Build straight from the form so the honeypot and the signed
+        // timestamp travel with it.
+        var payload = new FormData(form);
         payload.append('_token', @json(csrf_token()));
-        payload.append('first_name', firstName);
-        payload.append('email', email);
-        payload.append('phone', document.getElementById('gcbPhone').value.trim());
         payload.append('source_page', window.location.pathname);
         ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
             if (params.get(k)) payload.append(k, params.get(k));
