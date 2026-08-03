@@ -131,8 +131,10 @@ Route::prefix(config('admin.prefix', 'gcb-admin'))->name('admin.')->group(functi
         Route::get('/contact-leads',  [DashboardController::class, 'contactLeads'])->name('contact-leads');
         Route::get('/popup-leads',    [DashboardController::class, 'popupLeads'])->name('popup-leads');
         Route::get('/download-leads', [DashboardController::class, 'downloadLeads'])->name('download-leads');
-        Route::get('/leads/{lead}',   [DashboardController::class, 'leadShow'])->name('leads.show');
-        Route::patch('/leads/{lead}', [DashboardController::class, 'leadUpdate'])->name('leads.update');
+        Route::post('/leads/bulk-delete', [DashboardController::class, 'leadBulkDestroy'])->name('leads.bulk-delete');
+        Route::get('/leads/{lead}',    [DashboardController::class, 'leadShow'])->name('leads.show');
+        Route::patch('/leads/{lead}',  [DashboardController::class, 'leadUpdate'])->name('leads.update');
+        Route::delete('/leads/{lead}', [DashboardController::class, 'leadDestroy'])->name('leads.destroy');
 
         // ── Paying credit repair clients, one row per person ──
         Route::get('/credit-clients', [DashboardController::class, 'creditClients'])->name('credit-clients');

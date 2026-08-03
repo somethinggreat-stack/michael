@@ -137,4 +137,22 @@
     @endif
 
     @include('admin.partials.status-form', ['action' => route('admin.leads.update', $row)])
+
+    <div class="panel" style="border-color: rgba(229,57,53,.35);">
+        <div class="panel-head" style="border-bottom-color: rgba(229,57,53,.28);">
+            <div class="panel-title" style="color: var(--red);">Delete This Lead</div>
+        </div>
+        <div class="panel-body" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;">
+            <p class="muted" style="font-size:13px; margin:0; max-width:520px;">
+                Removes this record permanently. If it was already forwarded to DisputeFox, the copy in the
+                CRM is not affected.
+            </p>
+            <form method="POST" action="{{ route('admin.leads.destroy', $row) }}"
+                  onsubmit="return confirm('Delete {{ addslashes($row->full_name ?: $row->email) }}?\n\nThis cannot be undone.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger">Delete permanently</button>
+            </form>
+        </div>
+    </div>
 @endsection

@@ -211,6 +211,35 @@ class DashboardController extends Controller
         return back()->with('success', 'Lead updated.');
     }
 
+    public function leadDestroy(Lead $lead)
+    {
+        $name   = $lead->full_name ?: $lead->email;
+        $source = $lead->source;
+
+        $lead->delete();
+
+        return redirect()
+            ->route($source === Lead::SOURCE_CONTACT ? 'admin.contact-leads'
+                : ($source === Lead::SOURCE_POPUP ? 'admin.popup-leads' : 'admin.download-leads'))
+            ->with('success', 'Deleted ' . $name . '.');
+    }
+
+    /**
+     * Bulk delete, so a run of spam can be cleared in one go rather than one
+     * row at a time.
+     */
+    public function leadBulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $deleted = Lead::whereIn('id', $validated['ids'])->delete();
+
+        return back()->with('success', $deleted . ' lead' . ($deleted === 1 ? '' : 's') . ' deleted.');
+    }
+
     // ─────────────────────── Onboarding ───────────────────────
 
     public function onboarding(Request $request)
